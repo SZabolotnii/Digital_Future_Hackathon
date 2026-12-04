@@ -714,9 +714,9 @@ def timeline(loinc: str, state: _State = Depends(_get_state)):
 
 
 @app.get("/signals")
-def signals(state: _State = Depends(_get_state)):
+def signals(lang: str = "uk", state: _State = Depends(_get_state)):
     with state.lock:
-        return state.card.current_signals()
+        return state.card.current_signals("en" if lang == "en" else "uk")
 
 
 @app.get("/document/{doc_id}")
@@ -898,7 +898,10 @@ def ask(req: AskRequest, state: _State = Depends(_get_state)):
         qa = QA(
             card.factstore,
             card.graph,
-            card.current_signals(),
+            # Мова сигналів = мова питання: QA відповідає мовою питання, а опис
+            # взаємодії береться з сигналу. Без цього англійська відповідь
+            # отримувала український опис («сумація антитромботичного ефекту…»).
+            card.current_signals(detect_lang(req.question)),
             sex=card.patient.gender,
             temporal=card.temporal(),
         )

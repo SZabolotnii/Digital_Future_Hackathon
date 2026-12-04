@@ -289,3 +289,35 @@ def test_sample_image_is_served(client):
     assert r.status_code == 200
     assert r.headers["content-type"] == "image/jpeg"
     assert len(r.content) > 10_000
+
+
+@pytest.mark.parametrize("lang,question,marker,foreign", [
+    ("en", "Which medications is she taking, and are there interactions?",
+     "antithrombotic", "антитромбот"),
+    ("uk", "Які ліки вона приймає і чи є взаємодії?", "антитромбот", "antithrombotic"),
+])
+def test_ask_interaction_detail_is_in_the_question_language(client, lang, question, marker, foreign):
+    """Опис взаємодії береться з сигналу, тож сигнали мають рахуватися мовою
+    питання. Раніше англійська відповідь отримувала український опис."""
+    client.post(f"/ingest/samples?lang={lang}")
+    text = client.post("/ask", json={"question": question}).json()["text"]
+    assert marker in text.lower()
+    assert foreign not in text.lower()
+
+
+def test_signals_endpoint_honours_lang(client):
+    client.post("/ingest/samples?lang=en")
+    en = " ".join(s["detail"] for s in client.get("/signals?lang=en").json())
+    uk = " ".join(s["detail"] for s in client.get("/signals").json())
+    assert "antithrombotic" in en.lower() and "антитромбот" in uk.lower()
+
+
+def test_closed_drawer_casts_no_shadow():
+    """Закрита шухляда стоїть за краєм екрана; її тінь лягала смугою по правому краю."""
+    import re
+
+    css = (api_module.STATIC_DIR / "index.html").read_text(encoding="utf-8")
+    base = re.search(r"\.drawer\{[^}]*\}", css).group(0)
+    shown = re.search(r"\.drawer\.show\{[^}]*\}", css).group(0)
+    assert "box-shadow:none" in base
+    assert "box-shadow:-18px" in shown
