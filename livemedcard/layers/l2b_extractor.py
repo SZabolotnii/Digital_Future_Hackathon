@@ -67,7 +67,9 @@ _FREQ_RE = re.compile(
     # призначену — тобто перевищення межі могло тихо не спрацювати.
     # «×»/«x»/«х» — лише як окремий знак множення: без межі «max 1200» давало
     # кратність 1200, а «в межах 2-3» — подвоєння дози варфарину.
-    r"(?<![^\W\d_])[×xх]\s*(\d+)|(\d+)\s*раз|(двіч)|(трич)|(\d+)\s*times|(twice)|(three times)",
+    # «×» — завжди знак множення, навіть упритул до одиниці («мг×3»); межа слова
+    # потрібна лише літерним «x»/«х», які інакше ловились усередині слів.
+    r"(?:×|(?<![^\W\d_])[xх])\s*(\d+)|(\d+)\s*раз|(двіч)|(трич)|(\d+)\s*times|(twice)|(three times)",
     re.IGNORECASE,
 )
 # Дата вимірювання на факт: ISO «2024-03-15» або «15.03.2024» у тому самому рядку.
@@ -349,11 +351,29 @@ def deterministic_extract(
 def llm_confidence(agent_id: str, prompt_id: str | None, has_facts: bool) -> float:
     """Впевненість LLM-шляху: виміряна для САМЕ цієї моделі й промпту, інакше
     «не перевірено». Порожній витяг — 0.0, а не 1.0: «нічого не знайшли» не
-    означає «впевнені»."""
+    означає «впевнені».
+
+    Ідентичність без моделі (`two_stage` без `@…`: сервер не сказав, що в нього
+    завантажено) калібрування не отримує ніколи — невідомо, чиє воно.
+    """
     if not has_facts:
         return 0.0
+    if "@" not in agent_id:
+        return UNVERIFIED_CONFIDENCE
     measured = confidence_for(agent_id, prompt_id)
     return measured if measured is not None else UNVERIFIED_CONFIDENCE
+
+
+def resolve_agent(name: str, url: str | None, model: str | None) -> tuple[str | None, str]:
+    """(id моделі, `name@model#quant`) — що саме зараз відповідає на `url`.
+
+    Модель не задано явно → питаємо сервер (`resolve_model`, без вигаданого
+    дефолту). Квантизація — щоразу заново (`model_quant` без кешу): ваги під тим
+    самим псевдонімом могли змінитись, поки API працює.
+    """
+    resolved = model or llm_client.resolve_model(url)
+    quant = llm_client.model_quant(url or "", resolved) if resolved and url else None
+    return resolved, agent(name, resolved, quant)
 
 
 class StubExtractor:
@@ -409,14 +429,25 @@ class TwoStageExtractor:
 
     Дає дві іпостасі одного документа: `DocumentReference` (free-text summary) і
     структуровані FHIR-факти. Потребує живого локального LLM-сервера (LM Studio).
+    Ендпойнт — `STAGE1_URL` (типово = `LMSTUDIO_URL`); раніше `LMC_STAGE1_URL`
+    тут мовчки ігнорувався.
     """
 
-    def __init__(self, *, model: str | None = None) -> None:
-        self._model = model
+    calibration_prompt_id = property(lambda self: l2b_stage1.prompt_id())
+
+    def __init__(self, *, model: str | None = None, url: str | None = None) -> None:
+        self._model = model or STAGE1_MODEL
+        self._url = url or STAGE1_URL
+
+    @property
+    def agent_id(self) -> str:
+        return resolve_agent("two_stage", self._url, self._model)[1]
 
     def extract(self, doc: Document, patient_id: str) -> ExtractionResult:
-        summary_text = l2b_stage1.summarize(doc.text, model=self._model)
-        agent_id = agent("two_stage", self._model or STAGE1_MODEL)
+        # Модель визначається ДО виклику, і нею ж і викликаємо: ідентичність у
+        # провенансі й ключі калібрування — та, що справді стискала документ.
+        model, agent_id = resolve_agent("two_stage", self._url, self._model)
+        summary_text = l2b_stage1.summarize(doc.text, model=model, base_url=self._url)
         ext = deterministic_extract(
             summary_text, doc, patient_id,
             extracted_by=agent_id, prompt_id=l2b_stage1.prompt_id(),
@@ -439,7 +470,14 @@ class LoraStage2Extractor:
     Stage 1 — база (SGR-summary → `DocumentReference`); Stage 2 — база+LoRA
     генерує KVT4, які парсяться у FHIR Observations (часті лаби мостяться у LOINC).
     Потребує двох llama.cpp-серверів (`STAGE1_URL`, `STAGE2_URL`).
+
+    Ідентичність — **обидві** стадії (`lora_stage2@…+stage1@…`): Stage 1 вирішує,
+    що взагалі доживе до Stage 2, тож калібрування з однією моделлю стиснення не
+    переноситься на іншу.
     """
+
+    calibration_prompt_id = property(
+        lambda self: f"{l2b_stage1.prompt_id()}+{l2b_stage2_lora.prompt_id()}")
 
     def __init__(
         self,
@@ -454,30 +492,36 @@ class LoraStage2Extractor:
         self._s2_model = stage2_model
         self._s2_url = stage2_url
 
+    def _identity(self) -> tuple[str | None, str, str | None, str, str]:
+        s1, s1_id = resolve_agent("stage1", self._s1_url, self._s1_model)
+        s2, s2_id = resolve_agent("lora_stage2", self._s2_url, self._s2_model)
+        # Без відомої моделі будь-якої стадії композит не має «@» у першій
+        # частині — і калібрування не отримає (`llm_confidence`).
+        composite = f"{s2_id}+{s1_id}" if "@" in s1_id and "@" in s2_id else "lora_stage2"
+        return s1, s1_id, s2, s2_id, composite
+
+    @property
+    def agent_id(self) -> str:
+        return self._identity()[4]
+
     def extract(self, doc: Document, patient_id: str) -> ExtractionResult:
+        s1, s1_id, s2, _, composite = self._identity()
         summary_text = l2b_stage1.summarize(
-            doc.text, model=self._s1_model, base_url=self._s1_url
+            doc.text, model=s1, base_url=self._s1_url
         )
         kvt = l2b_stage2_lora.extract_facts(
-            summary_text, url=self._s2_url, model=self._s2_model
+            summary_text, url=self._s2_url, model=s2
         )
-        # Два промпти в ланцюгу — обидва в провенансі: Stage 1 вирішує, що
-        # взагалі доживе до Stage 2, тож ховати його було б неповно.
-        prompts = f"{l2b_stage1.prompt_id()}+{l2b_stage2_lora.prompt_id()}"
+        prompts = self.calibration_prompt_id
         observations = l2b_stage2_lora.to_observations(
-            kvt, doc, patient_id,
-            extracted_by=agent("lora_stage2", self._s2_model),
-            prompt_id=prompts,
+            kvt, doc, patient_id, extracted_by=composite, prompt_id=prompts,
         )
         return ExtractionResult(
             observations=observations,
-            mean_confidence=llm_confidence(
-                agent("lora_stage2", self._s2_model), prompts, bool(observations)
-            ),
+            mean_confidence=llm_confidence(composite, prompts, bool(observations)),
             document_reference=_build_docref(
                 doc, summary_text, patient_id,
-                extracted_by=agent("stage1", self._s1_model),
-                prompt_id=l2b_stage1.prompt_id(),
+                extracted_by=s1_id, prompt_id=l2b_stage1.prompt_id(),
             ),
         )
 
@@ -489,15 +533,22 @@ class NuExtractExtractor:
 
     Для зображень Stage 1 (image→markdown) робить `/ingest/image` через
     `l2b_nuextract.image_to_markdown`, тож сюди вже приходить markdown у `doc.text`.
+    Псевдонім `NuExtract3` квантизації не називає — її питаємо в сервера.
     """
+
+    calibration_prompt_id = property(lambda self: l2b_nuextract.prompt_id())
 
     def __init__(self, *, url: str | None = NUEXTRACT_URL, model: str | None = NUEXTRACT_MODEL) -> None:
         self._url = url
         self._model = model
 
+    @property
+    def agent_id(self) -> str:
+        return resolve_agent("nuextract", self._url, self._model)[1]
+
     def extract(self, doc: Document, patient_id: str) -> ExtractionResult:
-        kvt = l2b_nuextract.extract_facts(doc.text, url=self._url, model=self._model)
-        agent_id = agent("nuextract", self._model)
+        model, agent_id = resolve_agent("nuextract", self._url, self._model)
+        kvt = l2b_nuextract.extract_facts(doc.text, url=self._url, model=model)
         observations = l2b_stage2_lora.to_observations(
             kvt, doc, patient_id,
             extracted_by=agent_id, prompt_id=l2b_nuextract.prompt_id(),
@@ -537,34 +588,33 @@ class MedGemma2Extractor:
         self._model = model or MEDGEMMA2_MODEL
         self._name = name
         self._resolve_quant = resolve_quant
-        self._agent_id: str | None = None
+
+    calibration_prompt_id = property(lambda self: l2b_medgemma2.prompt_id())
 
     @property
     def agent_id(self) -> str:
-        """`medgemma2@<model>#<quant>` — ключ і провенансу, і калібрування."""
-        if self._agent_id is not None:
-            return self._agent_id
+        """`medgemma2@<model>#<quant>` — ключ і провенансу, і калібрування.
+
+        Визначається щоразу заново (без кешу): ваги під тим самим псевдонімом
+        могли змінитись після перезапуску сервера, поки API працює.
+        """
         quant = (
             llm_client.model_quant(self._url, self._model)
             if self._resolve_quant else None
         )
-        ident = agent(self._name, self._model, quant)
-        # Фіксуємо лише визначену ідентичність: сервер, що ще стартує, не має
-        # назавжди позбавити провенанс квантизації (і промахнутись калібруванням).
-        if quant is not None or not self._resolve_quant:
-            self._agent_id = ident
-        return ident
+        return agent(self._name, self._model, quant)
 
     def extract(self, doc: Document, patient_id: str) -> ExtractionResult:
+        agent_id = self.agent_id  # одна ідентичність на весь витяг
         claims = l2b_medgemma2.propose_facts(doc.text, url=self._url, model=self._model)
         pid = l2b_medgemma2.prompt_id()
         obs, meds, conds, rejected = l2b_medgemma2.to_resources(
-            claims, doc, patient_id, extracted_by=self.agent_id, prompt_id=pid,
+            claims, doc, patient_id, extracted_by=agent_id, prompt_id=pid,
         )
         failed = sum(
             1 for r in rejected if r["reason"] in l2b_medgemma2.VERIFICATION_FAILURES
         )
-        base = llm_confidence(self.agent_id, pid, bool(obs or meds or conds))
+        base = llm_confidence(agent_id, pid, bool(obs or meds or conds))
         confidence = base * (1 - failed / len(claims)) if claims else 0.0
         return ExtractionResult(
             observations=obs, medications=meds, conditions=conds,
@@ -573,7 +623,7 @@ class MedGemma2Extractor:
             # Free-text іпостась тут — оригінал, а не текст моделі: prompt_id=None,
             # тож UI не позначить його як згенерований (бо він і не згенерований).
             document_reference=_build_docref(
-                doc, doc.text, patient_id, extracted_by=self.agent_id,
+                doc, doc.text, patient_id, extracted_by=agent_id,
                 title=f"source text: {doc.id}", confidence=None,
             ),
         )

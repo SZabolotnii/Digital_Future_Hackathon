@@ -235,7 +235,7 @@ class LiveMedCard:
         # раніше, ніж з'ясується, що альтернатива не дала кращого. Інакше картка
         # накопичувала б обидві версії тих самих фактів.
         hazard = economics.hazard_of(
-            has_medications=bool(ext.medications),
+            has_medications=ext.mentions_medication(),
             has_observations=bool(ext.observations),
         )
         if self.fallback_extractor is not None and l3_router.should_reinvoke(
@@ -249,7 +249,7 @@ class LiveMedCard:
                 ext = retry
                 used = _extractor_id(self.fallback_extractor)
                 hazard = economics.hazard_of(
-                    has_medications=bool(ext.medications),
+                    has_medications=ext.mentions_medication(),
                     has_observations=bool(ext.observations),
                 )
 

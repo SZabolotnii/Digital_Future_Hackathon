@@ -57,6 +57,7 @@ steps:
         set -euo pipefail
         gcloud run deploy "${_SERVICE}" --image="${_IMAGE}:${SHORT_SHA}" --region="${_REGION}" --no-traffic
         rev=$$(gcloud run services describe "${_SERVICE}" --region="${_REGION}" --format='value(status.latestCreatedRevisionName)')
+        echo "$${rev}" > /workspace/revision
         echo "Tag $${rev} as sha-${SHORT_SHA}"
         gcloud run services update-traffic "${_SERVICE}" --region="${_REGION}" --set-tags="sha-${SHORT_SHA}=$${rev}"
 
@@ -74,8 +75,15 @@ steps:
         curl -fsS --retry 3 --retry-all-errors "$${tag_url}/health"
         echo
         curl -fsS -X POST "$${tag_url}/ingest/samples?lang=uk" -o /workspace/samples.json
-        python3 -c 'import json,sys; r=json.load(open("/workspace/samples.json")); sys.exit(0 if isinstance(r, list) and r else "empty samples response")'
-        echo "samples: ok"
+        # Без python3: в образі cloud-sdk:slim його більше немає (збірка
+        # b1096abd 2026-12-04 впала саме тут з кодом 127). Перевірка та сама:
+        # відповідь — непорожній JSON-масив.
+        body=$$(head -c 2 /workspace/samples.json)
+        case "$${body}" in
+          "[]") echo "empty samples response"; exit 1 ;;
+          "["*) echo "samples: ok" ;;
+          *) echo "samples response is not a JSON array"; exit 1 ;;
+        esac
 
   # 5. Чи цей коміт досі вершина main. Якщо ні, трафік не перемикаємо:
   #    новіший коміт розгорне свій прогін.
@@ -105,8 +113,9 @@ steps:
           gcloud run services update-traffic "${_SERVICE}" --region="${_REGION}" --remove-tags="sha-${SHORT_SHA}"
           exit 0
         fi
-        rev=$$(gcloud run services describe "${_SERVICE}" --region="${_REGION}" --format=json \
-          | python3 -c 'import json,sys; t=json.load(sys.stdin)["status"]["traffic"]; print(next(x["revisionName"] for x in t if x.get("tag") == "sha-${SHORT_SHA}"))')
+        # Ревізія, яку саме цей прогін розгорнув і перевірив smoke-ом (її записав
+        # крок deploy-no-traffic) — без розбору JSON через python3.
+        rev=$$(cat /workspace/revision)
         echo "Promote $${rev}"
         gcloud run services update-traffic "${_SERVICE}" --region="${_REGION}" \
           --to-revisions="$${rev}=100" --remove-tags="sha-${SHORT_SHA}"

@@ -55,7 +55,7 @@ KINDS = ("lab", "vital", "medication", "condition")
 # означало б змішати два різні дефекти в одне число.
 VERIFICATION_FAILURES = frozenset({
     "malformed", "evidence_not_in_source", "name_not_in_evidence",
-    "value_not_in_evidence", "discontinued",
+    "value_not_in_evidence", "discontinued", "negated",
 })
 
 SYSTEM_PROMPT = """You extract facts from ONE medical document for a longitudinal
@@ -368,11 +368,22 @@ _STOP_RE = re.compile(
     r"cancel|ceased|held\b|do not take",
     re.IGNORECASE,
 )
-_CLAUSE_SPLIT_RE = re.compile(r"[.;\n]|,\s*(?=\w)")
+# Межа клаузи: «;», рядок, кома з пробілом, крапка перед великою літерою чи
+# кінцем. НЕ десяткова крапка/кома («5.6», «2,5») і НЕ крапки-заповнювачі
+# («Креатинін .......... 96») — інакше значення відрізалось би від свого терміна.
+_CLAUSE_SPLIT_RE = re.compile(r"[;\n]|,(?=\s)|\.(?=\s*(?:[A-ZА-ЯІЇЄҐ]|$))")
+# Показник, якого не вимірювали: числа в нього немає, і чуже число з тієї самої
+# лінії («Potassium not measured. Glucose 4.4») йому не належить.
+_NEGATED_RE = re.compile(
+    r"не\s+(?:визнач|досліджув|проводил|вимірюв|бра|здава)|"
+    r"not\s+(?:measured|available|done|performed|determined|tested|obtained)|"
+    r"\bn/a\b|\bнема[єе]\b",
+    re.IGNORECASE,
+)
 
 
 def _clause(text: str, pos: int) -> tuple[int, int]:
-    """Межі клаузи навколо позиції (до крапки / крапки з комою / коми / рядка)."""
+    """Межі клаузи навколо позиції (див. `_CLAUSE_SPLIT_RE`)."""
     start = 0
     for m in _CLAUSE_SPLIT_RE.finditer(text, 0, pos):
         start = m.end()
@@ -545,7 +556,13 @@ def to_resources(
             t_start, t_end = span[0] + name_span[0], span[0] + name_span[1]
             bridge = _resolve_loinc(name)
             loinc, display = bridge if bridge else (None, None)
-        num = first_number_after(t_end, limit)
+        # Значення шукаємо лише в клаузі терміна: за її межею починається інший
+        # показник, і його число цьому не належить.
+        c_start, c_end = _clause(text, t_start)
+        if _NEGATED_RE.search(text, c_start, c_end):
+            reject(claim, "negated")
+            continue
+        num = first_number_after(t_end, min(limit, c_end))
         want = value_in(str(claim.get("value") or ""), str(claim.get("value") or ""))
         if num is None or want is None or num.value != want.value:
             reject(claim, "value_not_in_evidence")

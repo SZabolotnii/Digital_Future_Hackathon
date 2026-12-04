@@ -52,6 +52,17 @@ class ExtractionResult(BaseModel):
     def is_empty(self) -> bool:
         return not (self.observations or self.conditions or self.medications)
 
+    def mentions_medication(self) -> bool:
+        """Чи документ стосується ліків — навіть тих, яких шар L1 не бачить.
+
+        Препарат поза словником (`uncoded_medication`) у картку не потрапляє, але
+        документ від цього не стає «лише показниками»: L1 не перевірив взаємодію,
+        і поріг має бути той, що для ліків, а не 0.80 для вимірювань.
+        """
+        return bool(self.medications) or any(
+            r.get("reason") == "uncoded_medication" for r in self.rejected_claims
+        )
+
 
 class Signal(BaseModel):
     """Детермінований сигнал безпеки/тренду (L1 або L2a).

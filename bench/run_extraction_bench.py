@@ -126,10 +126,11 @@ def identity(extractor, results: list) -> tuple[str, str | None]:
     яку потім побачить `confidence_for`.
     """
     ident = getattr(extractor, "agent_id", None)
-    if ident:  # екстрактор сам знає, хто він (MedGemma 2) — не вгадуємо з фактів
-        from livemedcard.layers import l2b_medgemma2
-
-        return ident, l2b_medgemma2.prompt_id()
+    if ident:
+        # LLM-екстрактор сам знає, хто він (модель + квантизація, для LoRA — обидві
+        # стадії) і з яким промптом його калібрувати; саме цей ключ потім читає
+        # `llm_confidence`, тож не вгадуємо його з фактів.
+        return ident, getattr(extractor, "calibration_prompt_id", None)
     for r in results:
         for res in (*r.observations, *r.medications, *r.conditions):
             p = res.provenance
@@ -140,7 +141,7 @@ def identity(extractor, results: list) -> tuple[str, str | None]:
 
 def _hazard(result) -> str:
     return economics.hazard_of(
-        has_medications=bool(result.medications),
+        has_medications=result.mentions_medication(),
         has_observations=bool(result.observations),
     )
 
@@ -265,17 +266,43 @@ def make_extractor(kind: str, *, model: str | None = None, url: str | None = Non
     """Екстрактор за назвою режиму `LMC_EXTRACTOR` (LLM-шляхи — ліниво)."""
     from livemedcard.layers import l2b_extractor as x
 
+    if kind in ("stub", "two_stage_lora") and (model or url):
+        # Мовчки ігнорований прапорець означав би заміри не того розгортання.
+        raise SystemExit(
+            f"--model/--url не підтримуються для {kind}"
+            + (": задайте LMC_STAGE1_URL/LMC_STAGE1_MODEL і LMC_STAGE2_URL/"
+               "LMC_STAGE2_MODEL" if kind == "two_stage_lora" else ""))
     if kind == "stub":
         return StubExtractor()
     if kind == "medgemma2":
         return x.MedGemma2Extractor(model=model, url=url, name=name or "medgemma2")
     if kind == "two_stage":
-        return x.TwoStageExtractor(model=model)
+        return x.TwoStageExtractor(model=model, url=url)
     if kind == "two_stage_lora":
         return x.LoraStage2Extractor()
     if kind == "nuextract":
         return x.NuExtractExtractor(**{k: v for k, v in (("model", model), ("url", url)) if v})
     raise ValueError(kind)
+
+
+def check_calibration_write(extractor: str, agent_id: str, gold: dict) -> None:
+    """Чи можна записати це калібрування — інакше SystemExit з причиною.
+
+    LLM-шляхи калібруються лише на відкладеному корпусі: на основному правились
+    промпти й код перевірки, і його число завищило б впевненість, на якій L3
+    вирішує, чи кликати людину. І лише для ідентичності з відомою моделлю:
+    запис під `two_stage` без `@…` не можна було б віднести до жодних ваг.
+    """
+    if extractor == "stub":
+        return
+    if not str(gold.get("version", "")).startswith("holdout"):
+        raise SystemExit(
+            f"калібрування {extractor} пишеться лише з відкладеного корпусу "
+            "(--gold bench/extraction_holdout.json), не з корпусу, на якому правився код")
+    if "@" not in agent_id:
+        raise SystemExit(
+            f"модель не визначено ({agent_id!r}): сервер не назвав, що завантажено; "
+            "калібрування без ідентичності моделі не пишеться")
 
 
 def calibration_entry(report: dict, gold: dict) -> dict:
@@ -350,6 +377,7 @@ def main() -> None:
     if args.write_calibration:
         if "reinvocation" in report:
             raise SystemExit("калібрування пишеться лише для одного екстрактора, без --fallback")
+        check_calibration_write(args.extractor, report["agent"], gold)
         existing = {}
         if CALIBRATION.exists():
             try:

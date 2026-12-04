@@ -16,7 +16,7 @@
       "precision": 1.0,
       "n": 25,
       "wilson_low": 0.867,
-      "prompt_id": "5e8b6f85",
+      "prompt_id": "7be88681",
       "gold_version": "holdout-1.0",
       "measured_at": "2026-12-04"
     },
@@ -25,7 +25,7 @@
       "precision": 1.0,
       "n": 25,
       "wilson_low": 0.867,
-      "prompt_id": "5e8b6f85",
+      "prompt_id": "7be88681",
       "gold_version": "holdout-1.0",
       "measured_at": "2026-12-04"
     }

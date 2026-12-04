@@ -68,22 +68,21 @@ def quant_of(model_id: str | None) -> str | None:
     return m.group(0) if m else None
 
 
-_QUANT_CACHE: dict[tuple[str, str], str] = {}
-
-
 def model_quant(base_url: str, model: str) -> str | None:
     """Квантизація завантаженої моделі: з id, або з метаданих сервера.
 
     LM Studio віддає `quantization` у `/api/v0/models/{id}`, llama-server —
     шлях до файлу в `/props`. Best-effort: недоступний сервер → None, і в
     провенансі стоїть просто id моделі (чесніше, ніж вгадана квантизація).
+
+    **Без кешу.** Сервер можна перезапустити з іншими вагами під тим самим
+    псевдонімом, поки API живе; кешована квантизація тоді приписала б новим
+    фактам старі ваги — і їхнє калібрування. Запит локальний і дешевий порівняно
+    з самим витягом, тож питаємо щоразу.
     """
     q = quant_of(model)
     if q:
         return q
-    cached = _QUANT_CACHE.get((base_url, model))
-    if cached:
-        return cached
     root = base_url.rstrip("/")
     root = root[:-3] if root.endswith("/v1") else root
     quoted = urllib.parse.quote(model, safe="")
@@ -98,8 +97,6 @@ def model_quant(base_url: str, model: str) -> str | None:
         if isinstance(value, str) and value:
             found = quant_of(value) or (value if key == "quantization" else None)
             if found:
-                # Кешуємо лише знайдене: недоступність сервера — тимчасова.
-                _QUANT_CACHE[(base_url, model)] = found
                 return found
     return None
 
@@ -144,6 +141,24 @@ def embeddings(
     if not data:
         raise LLMError("Сервер embeddings повернув порожню відповідь (data порожній).")
     return [d["embedding"] for d in data]
+
+
+def resolve_model(base_url: str | None = None) -> str | None:
+    """Id завантаженої моделі з `/models` або None — **без** відкату на дефолт.
+
+    Для ідентичності (провенанс, ключ калібрування) вгадана назва гірша за
+    відсутню: `detect_model` на недоступному сервері повертає `OCR_MODEL`, і
+    факт записався б як витягнутий моделлю, яка його не бачила.
+    """
+    url = f"{(base_url or LMSTUDIO_URL).rstrip('/')}/models"
+    try:
+        req = urllib.request.Request(url, method="GET")
+        with urllib.request.urlopen(req, timeout=5.0) as response:
+            data = json.loads(response.read().decode("utf-8"))
+        model_id = (data.get("data") or [{}])[0].get("id")
+        return model_id if isinstance(model_id, str) and model_id else None
+    except Exception:
+        return None
 
 
 def detect_model(base_url: str | None = None) -> str:
