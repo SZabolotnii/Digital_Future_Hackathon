@@ -514,24 +514,26 @@ def test_unclosed_reasoning_is_dropped_before_stage1_sees_it():
             l2b_stage1.summarize("Калій 4.4 ммоль/л.", model="m")
 
 
-def test_quant_lookup_failure_is_not_cached(monkeypatch):
-    calls = []
+def test_identity_follows_the_server_not_a_cache(monkeypatch):
+    """Сервер ще стартує → без квантизації; піднявся → Q4_K_M; перезапущений з
+    іншими вагами під тим самим псевдонімом → Q8_0. Кешу немає ні в
+    `model_quant`, ні в екстракторі (знахідки ревʼю Gemini і Copilot)."""
+    answers = iter([OSError("starting"), OSError("starting"), "Q4_K_M", "Q8_0"])
 
-    def flaky(req, timeout=None):
-        calls.append(req.full_url)
-        if len(calls) <= 2:
-            raise OSError("server starting")
+    def server(req, timeout=None):
+        a = next(answers)
+        if isinstance(a, Exception):
+            raise a
         resp = MagicMock()
-        resp.read.return_value = json.dumps({"quantization": "Q4_K_M"}).encode()
+        resp.read.return_value = json.dumps({"quantization": a}).encode()
         resp.__enter__.return_value = resp
         return resp
 
-    llm_client._QUANT_CACHE.clear()
-    with patch("urllib.request.urlopen", side_effect=flaky):
+    with patch("urllib.request.urlopen", side_effect=server):
         ex = MedGemma2Extractor(url="http://h:1/v1", model="m-x")
-        assert ex.agent_id == "medgemma2@m-x"            # сервер ще не готовий
-        assert ex.agent_id == "medgemma2@m-x#Q4_K_M"     # готовий — ідентичність повна
-    assert "%" not in calls[0] or "m-x" in calls[0]
+        assert ex.agent_id == "medgemma2@m-x"
+        assert ex.agent_id == "medgemma2@m-x#Q4_K_M"
+        assert ex.agent_id == "medgemma2@m-x#Q8_0"
 
 
 def test_import_keeps_fallback(monkeypatch):
@@ -565,3 +567,125 @@ def test_dose_is_the_mg_number_not_the_tablet_count(text, dose):
     _, meds, _, rej = _one({"kind": "medication", "name": name, "value": "1000",
                             "unit": "мг" if "мг" in text else "mg", "evidence": text}, text)
     assert not rej and meds[0].dose_mg_per_day == dose
+
+
+# ── знахідки ревʼю Copilot (PR #79) ──────────────────────────────────────────
+@pytest.mark.parametrize("text,dose", [
+    ("Метформін 1000 мг×3 на добу.", 3000.0),
+    ("Метформін 1000 мг × 3 на добу.", 3000.0),
+    ("Metformin 1000 mg x3 daily.", 3000.0),
+    ("Ibuprofen 400 mg max 1200 mg", 400.0),
+])
+def test_multiplication_sign_right_after_the_unit(text, dose):
+    """«мг×3» — кратність, хоч «×» і впритул до літери; «max» — ні."""
+    assert StubExtractor().extract(_doc(text), "p").medications[0].dose_mg_per_day == dose
+
+
+def test_negated_measurement_cannot_borrow_the_next_value():
+    """«Potassium not measured. Glucose 4.4» — 4.4 належить глюкозі."""
+    obs, _, _, rej = _one({"kind": "lab", "name": "Potassium", "value": "4.4",
+                           "unit": "mmol/L", "evidence": "Potassium not measured."},
+                          "Potassium not measured. Glucose 4.4 mmol/L.")
+    assert obs == [] and rej[0]["reason"] == "negated"
+    assert "negated" in mg2.VERIFICATION_FAILURES
+
+
+def test_value_lookup_stops_at_the_clause_of_the_term():
+    obs, _, _, rej = _one({"kind": "lab", "name": "Калій", "value": "4.4", "evidence": "Калій"},
+                          "Калій; глюкоза 4.4 ммоль/л.")
+    assert obs == [] and rej[0]["reason"] == "value_not_in_evidence"
+
+
+@pytest.mark.parametrize("text,value", [
+    ("Креатинін .......... 96 µmol/L", 96.0),   # крапки-заповнювачі — не межа
+    ("Калій 5.6 ммоль/л", 5.6),                # десяткова крапка — не межа
+    ("Калій 5,6 ммоль/л", 5.6),                # десяткова кома — не межа
+])
+def test_clause_boundary_does_not_cut_values_off(text, value):
+    name = text.split()[0]
+    obs, *_ = _one({"kind": "lab", "name": name, "value": str(value), "evidence": text}, text)
+    assert obs and obs[0].valueQuantity.value == value
+
+
+def test_unhandled_medication_routes_document_as_medication(monkeypatch):
+    """Лаб + препарат поза словником: L1 препарат не бачив, тож поріг — для ліків,
+    а не 0.80 для вимірювань (інакше документ пройшов би без людини)."""
+    from livemedcard import economics
+
+    monkeypatch.setattr(llm_client, "chat_with_tools", _scripted([
+        {"kind": "lab", "name": "Калій", "value": "4.4", "unit": "mmol/L",
+         "evidence": "Калій 4.4 mmol/L"},
+        {"kind": "medication", "name": "Невідомін", "value": "5", "unit": "мг",
+         "evidence": "Невідомін 5 мг"},
+    ]))
+    monkeypatch.setattr(calibration, "_data", _calib({
+        "medgemma2@m": {"wilson_low": 0.867, "prompt_id": mg2.prompt_id()}}))
+    card = LiveMedCard(_patient(), MedGemma2Extractor(model="m", resolve_quant=False))
+    report = card.ingest(_doc("Калій 4.4 mmol/L. Невідомін 5 мг на добу."))
+    assert report.extraction.mentions_medication()
+    assert report.extraction.mean_confidence > economics.escalation_threshold("measurement")
+    assert report.decision.escalate is True
+    assert card.audit_log()[0]["hazard"] == "medication"
+
+
+def test_model_less_identity_never_gets_calibration(monkeypatch):
+    from livemedcard.layers.l2b_extractor import llm_confidence
+
+    monkeypatch.setattr(calibration, "_data", _calib({"two_stage": {"wilson_low": 0.99}}))
+    assert llm_confidence("two_stage", None, True) == UNVERIFIED_CONFIDENCE
+
+
+def test_two_stage_identity_is_the_model_that_actually_ran(monkeypatch):
+    """Модель не задано → її називає сервер, і саме нею викликаємо Stage 1."""
+    from livemedcard.layers import l2b_extractor as x
+    from livemedcard.layers import l2b_stage1
+
+    monkeypatch.setattr(llm_client, "resolve_model", lambda url: "served-model")
+    monkeypatch.setattr(llm_client, "model_quant", lambda url, m: "Q5_K_M")
+    seen = {}
+
+    def summarize(text, *, model=None, base_url=None):
+        seen["model"] = model
+        return "## LABS\nКалій: 4.4 mmol/L"
+
+    monkeypatch.setattr(l2b_stage1, "summarize", summarize)
+    ex = x.TwoStageExtractor(url="http://h:1/v1")
+    res = ex.extract(_doc("Калій 4.4 mmol/L"), "p")
+    assert seen["model"] == "served-model"
+    assert res.observations[0].provenance.extracted_by == "two_stage@served-model#Q5_K_M"
+
+
+def test_lora_identity_includes_both_stages(monkeypatch):
+    from livemedcard.layers import l2b_extractor as x
+
+    monkeypatch.setattr(llm_client, "resolve_model", lambda url: None)
+    monkeypatch.setattr(llm_client, "model_quant", lambda url, m: "Q5_K_M")
+    a = x.LoraStage2Extractor(stage1_model="s1-a", stage2_model="lora").agent_id
+    b = x.LoraStage2Extractor(stage1_model="s1-b", stage2_model="lora").agent_id
+    assert a != b and "s1-a" in a and "lora" in a
+
+
+def test_nuextract_identity_includes_quant(monkeypatch):
+    from livemedcard.layers import l2b_extractor as x
+
+    monkeypatch.setattr(llm_client, "model_quant", lambda url, m: "Q4_K_M")
+    assert x.NuExtractExtractor(model="NuExtract3").agent_id == "nuextract@NuExtract3#Q4_K_M"
+
+
+def test_bench_refuses_tuning_corpus_and_unknown_model_calibration():
+    from bench.run_extraction_bench import check_calibration_write
+
+    with pytest.raises(SystemExit):
+        check_calibration_write("medgemma2", "medgemma2@m#Q4", {"version": "1.0.0"})
+    with pytest.raises(SystemExit):
+        check_calibration_write("two_stage", "two_stage", {"version": "holdout-1.0"})
+    check_calibration_write("medgemma2", "medgemma2@m#Q4", {"version": "holdout-1.0"})
+    check_calibration_write("stub", "StubExtractor", {"version": "1.0.0"})
+
+
+@pytest.mark.parametrize("kind", ["stub", "two_stage_lora"])
+def test_bench_rejects_flags_it_cannot_honour(kind):
+    from bench.run_extraction_bench import make_extractor
+
+    with pytest.raises(SystemExit):
+        make_extractor(kind, model="m", url="http://h:1/v1")

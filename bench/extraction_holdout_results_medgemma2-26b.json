@@ -3,7 +3,7 @@
   "gold_version": "holdout-1.0",
   "measured_at": "2026-12-04",
   "agent": "medgemma2@medgemma-2-26b-a4b-it#Q4_K_M",
-  "prompt_id": "5e8b6f85",
+  "prompt_id": "7be88681",
   "summary": {
     "facts": {
       "tp": 19,
@@ -73,7 +73,7 @@
         "recall": null,
         "f1": null
       },
-      "latency_ms": 14143.3,
+      "latency_ms": 12310.1,
       "confidence": 0.5,
       "attempts": 1,
       "facts_with_span": 3,
@@ -101,7 +101,7 @@
         "recall": null,
         "f1": null
       },
-      "latency_ms": 15124.8,
+      "latency_ms": 13757.9,
       "confidence": 0.5,
       "attempts": 1,
       "facts_with_span": 2,
@@ -129,7 +129,7 @@
         "recall": null,
         "f1": null
       },
-      "latency_ms": 10062.3,
+      "latency_ms": 9270.6,
       "confidence": 0.5,
       "attempts": 1,
       "facts_with_span": 2,
@@ -157,7 +157,7 @@
         "recall": 1.0,
         "f1": 1.0
       },
-      "latency_ms": 8899.8,
+      "latency_ms": 8225.8,
       "confidence": 0.5,
       "attempts": 1,
       "facts_with_span": 2,
@@ -185,7 +185,7 @@
         "recall": null,
         "f1": null
       },
-      "latency_ms": 6050.3,
+      "latency_ms": 5627.7,
       "confidence": 0.5,
       "attempts": 1,
       "facts_with_span": 1,
@@ -213,7 +213,7 @@
         "recall": null,
         "f1": null
       },
-      "latency_ms": 11392.7,
+      "latency_ms": 10737.4,
       "confidence": 0.5,
       "attempts": 1,
       "facts_with_span": 2,
@@ -241,7 +241,7 @@
         "recall": 1.0,
         "f1": 1.0
       },
-      "latency_ms": 7975.6,
+      "latency_ms": 7430.8,
       "confidence": 0.5,
       "attempts": 1,
       "facts_with_span": 1,
@@ -269,7 +269,7 @@
         "recall": null,
         "f1": null
       },
-      "latency_ms": 14032.6,
+      "latency_ms": 13003.2,
       "confidence": 0.5,
       "attempts": 1,
       "facts_with_span": 2,
@@ -297,7 +297,7 @@
         "recall": null,
         "f1": null
       },
-      "latency_ms": 6829.3,
+      "latency_ms": 6378.5,
       "confidence": 0.5,
       "attempts": 1,
       "facts_with_span": 1,
@@ -325,7 +325,7 @@
         "recall": null,
         "f1": null
       },
-      "latency_ms": 5430.1,
+      "latency_ms": 5095.2,
       "confidence": 0.5,
       "attempts": 1,
       "facts_with_span": 2,
@@ -353,7 +353,7 @@
         "recall": null,
         "f1": null
       },
-      "latency_ms": 10671.4,
+      "latency_ms": 10022.6,
       "confidence": 0.5,
       "attempts": 1,
       "facts_with_span": 2,
@@ -381,7 +381,7 @@
         "recall": 1.0,
         "f1": 1.0
       },
-      "latency_ms": 8832.4,
+      "latency_ms": 8318.1,
       "confidence": 0.5,
       "attempts": 1,
       "facts_with_span": 2,
@@ -409,7 +409,7 @@
         "recall": 1.0,
         "f1": 1.0
       },
-      "latency_ms": 14581.4,
+      "latency_ms": 13935.5,
       "confidence": 0.5,
       "attempts": 1,
       "facts_with_span": 1,
@@ -437,7 +437,7 @@
         "recall": null,
         "f1": null
       },
-      "latency_ms": 7388.9,
+      "latency_ms": 7047.9,
       "confidence": 0.5,
       "attempts": 1,
       "facts_with_span": 2,
@@ -465,7 +465,7 @@
         "recall": null,
         "f1": null
       },
-      "latency_ms": 6252.6,
+      "latency_ms": 5980.3,
       "confidence": 0.5,
       "attempts": 1,
       "facts_with_span": 1,
@@ -493,7 +493,7 @@
         "recall": null,
         "f1": null
       },
-      "latency_ms": 3012.3,
+      "latency_ms": 2905.0,
       "confidence": 0.0,
       "attempts": 1,
       "facts_with_span": 0,
@@ -503,9 +503,9 @@
   ],
   "misses": [],
   "latency_ms": {
-    "mean": 9417.5,
-    "p50": 8899.8,
-    "max": 15124.8
+    "mean": 8752.9,
+    "p50": 8318.1,
+    "max": 13935.5
   },
   "span_coverage": 1.0,
   "claim_rejection_rate": 0.0

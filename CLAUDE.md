@@ -153,6 +153,18 @@ surface-ить **дату на факт** (`показник: значення (
   (`LMC_FALLBACK_MODEL`, типово `medgemma-2-26b-a4b-it`); у журналі видно модель
   (`pipeline._extractor_id`), а не клас.
 
+**Ідентичність LLM-екстракторів** (ключ і провенансу, і калібрування) визначається
+на **кожен** витяг (`l2b_extractor.resolve_agent`): модель не задано → її називає
+сервер (`llm_client.resolve_model`, **без** вигаданого відкату на `OCR_MODEL`);
+квантизація — `model_quant` **без кешу** (ваги під тим самим псевдонімом могли
+змінитись). LoRA — композит обох стадій (`lora_stage2@…+stage1@…`), NuExtract — з
+квантизацією. Ідентичність без моделі (без `@`) калібрування не отримує ніколи.
+`ExtractionResult.mentions_medication()` — препарат поза словником теж робить
+документ «про ліки» (поріг 0.967, а не 0.80): L1 його не перевірив. Бенчмарк
+відмовляється писати калібрування LLM-шляху з не-відкладеного корпусу чи для
+ідентичності без моделі (`check_calibration_write`) і відхиляє `--model/--url`,
+яких екстрактор не підтримує.
+
 **Агентний Q&A (пілот, `LMC_QA_AGENT=1`, вимкнено за замовчуванням)** — `qa_agent.py`:
 модель викликає лише read-only інструменти над карткою (`search_facts`, `get_timeline`,
 `list_medications`, `list_signals`, `search_documents`; кожен елемент має ref) і
@@ -166,7 +178,7 @@ surface-ить **дату на факт** (`показник: значення (
 Не правити систему, дивлячись на його промахи: тоді він перестає бути відкладеним.
 `bench/run_image_extraction_bench.py` — фото→факти (рендер корпусу в PNG,
 `uv run --with pillow`). LM Studio на цьому Mac може слухати не 1234, а **1235** — перевіряй
-`lms server status`; `TwoStageExtractor` ходить на `LMC_LMSTUDIO_URL` (не `LMC_STAGE1_URL`).
+`lms server status`.
 
 Тести (`tests/test_l2b_stage1.py`, `tests/test_l2b_stage2_lora.py`) мокають
 `chat_completions` відповідного шару. E2E-runner на реальному документі —
