@@ -67,3 +67,20 @@ def test_qa_ukrainian_still_answers_in_ukrainian():
     qa = QA(card.factstore, card.graph, card.current_signals(), sex="female")
     ans = qa.ask("Що з креатиніном?")
     assert "останнє значення" in ans.text
+
+
+def test_qa_ukrainian_inflected_forms_match_their_metric():
+    """Стем не покриває відмінки з чергуванням: «нирок» (не «нирк»), «калію», «цукру»."""
+    card = LiveMedCard(Patient(id="mom-001", gender="female"))
+    card.ingest(Document(
+        id="d1", text="Креатинін 120 µmol/L. Калій 4.9 mmol/L. Глюкоза 6.8 mmol/L.",
+        received_at=_TS,
+    ))
+    qa = QA(card.factstore, card.graph, card.current_signals(), sex="female")
+    for question, metric in (
+        ("Чи погіршується робота нирок?", "Креатинін"),
+        ("Який рівень калію?", "Калій"),
+        ("Що з рівнем цукру?", "Глюкоза"),
+    ):
+        ans = qa.ask(question)
+        assert ans.text.startswith(metric), (question, ans.text)
