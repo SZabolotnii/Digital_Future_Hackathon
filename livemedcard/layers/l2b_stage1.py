@@ -14,11 +14,10 @@ Reasoning Condensation): LLM лише стискає (стохастика вп�
 from __future__ import annotations
 
 import json
-import re
 from typing import Iterable
 
 from ..config import STAGE1_MODEL
-from ..llm_client import chat_completions
+from ..llm_client import chat_completions, strip_reasoning
 from ..versioning import fingerprint
 
 STAGE1_KEYS_9: list[str] = [
@@ -101,11 +100,11 @@ def build_stage1_user_prompt(note_text: str) -> str:
 
 # ── парсинг відповіді моделі ──────────────────────────────────────────────────
 def _strip_thinking_wrappers(text: str) -> str:
-    # Gemma-family інколи емітить <unusedNN>thought…-обгортки навколо міркувань.
-    s = text.strip()
-    s = re.sub(r"<unused\d+>thought.*?(?:<unused\d+>|$)", "", s, flags=re.DOTALL | re.IGNORECASE)
-    s = re.sub(r"<unused\d+>", "", s, flags=re.IGNORECASE)
-    return s.strip()
+    # Gemma 3 (`<unusedNN>thought…`) і Gemma 4 / MedGemma 2 (`<|channel>thought…
+    # <channel|>`) загортають міркування по-різному; знає про обидва llm_client.
+    # Незакритий блок тут відкидається до кінця, як і раніше: Stage 1 відповідає
+    # одним JSON-об'єктом, і «{» усередині урваних міркувань — не він.
+    return strip_reasoning(text, drop_unclosed=True)
 
 
 def extract_json_object(text: str) -> dict:
@@ -211,7 +210,8 @@ def summarize(
         {"role": "user", "content": build_stage1_user_prompt(note_text)},
     ]
     raw = chat_completions(
-        messages, model=model or STAGE1_MODEL, timeout=120.0, base_url=base_url
+        messages, model=model or STAGE1_MODEL, timeout=120.0, base_url=base_url,
+        drop_unclosed_reasoning=True,
     )
     summary = coerce_stage1_summary(extract_json_object(raw))
     return stage1_summary_to_text(summary)

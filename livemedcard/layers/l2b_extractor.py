@@ -34,11 +34,12 @@ from ..fhir import (
     Reference,
     Sys,
 )
-from ..config import NUEXTRACT_MODEL, NUEXTRACT_URL, OCRLAB_SPACE
+from ..config import MEDGEMMA2_MODEL, MEDGEMMA2_URL, NUEXTRACT_MODEL, NUEXTRACT_URL, OCRLAB_SPACE
 from ..reference import load_vocab
 from ..units import UNIT_PATTERN
+from .. import llm_client
 from ..versioning import agent
-from . import l2b_nuextract, l2b_ocrlab, l2b_stage1, l2b_stage2_lora
+from . import l2b_medgemma2, l2b_nuextract, l2b_ocrlab, l2b_stage1, l2b_stage2_lora
 
 _T = TypeVar("_T")
 
@@ -64,7 +65,9 @@ _FREQ_RE = re.compile(
     # «трич», не «тріч»: у слові «тричі» стоїть «и». Через цю одну літеру
     # кратність не знаходилась, і добова доза виходила втричі меншою за
     # призначену — тобто перевищення межі могло тихо не спрацювати.
-    r"[×xх]\s*(\d+)|(\d+)\s*раз|(двіч)|(трич)|(\d+)\s*times|(twice)|(three times)",
+    # «×»/«x»/«х» — лише як окремий знак множення: без межі «max 1200» давало
+    # кратність 1200, а «в межах 2-3» — подвоєння дози варфарину.
+    r"(?<![^\W\d_])[×xх]\s*(\d+)|(\d+)\s*раз|(двіч)|(трич)|(\d+)\s*times|(twice)|(three times)",
     re.IGNORECASE,
 )
 # Дата вимірювання на факт: ISO «2024-03-15» або «15.03.2024» у тому самому рядку.
@@ -106,30 +109,36 @@ def _parse_effective_date(
         return fallback
 
 
+def frequency_at(text: str, pos: int, window: int = 25) -> int:
+    """Кратність прийому за добу у вікні тієї самої фрази після `pos` (за замовч. 1).
+
+    Спільна для детермінованого шляху й перевірки цитат MedGemma 2: одна
+    граматика кратності на всю систему, щоб «тричі» не розбиралося двома способами.
+    """
+    fm = _FREQ_RE.search(text, pos, pos + window)
+    if not fm:
+        return 1
+    if fm.group(1):
+        return int(fm.group(1))
+    if fm.group(2):
+        return int(fm.group(2))
+    if fm.group(3):
+        return 2  # двічі
+    if fm.group(4):
+        return 3  # тричі
+    if fm.group(5):
+        return int(fm.group(5))  # «2 times»
+    if fm.group(6):
+        return 2  # twice
+    return 3  # three times
+
+
 def _parse_daily_dose_mg(text: str, pos: int) -> Optional[float]:
     """Добова доза в мг: разова доза «N мг» × кратність прийому (за замовч. 1)."""
     m = _DOSE_MG_RE.match(text, pos)
     if m is None:
         return None
-    single = float(m.group(1))
-    freq = 1
-    fm = _FREQ_RE.search(text, m.end(), m.end() + 25)  # вікно тієї самої фрази
-    if fm:
-        if fm.group(1):
-            freq = int(fm.group(1))
-        elif fm.group(2):
-            freq = int(fm.group(2))
-        elif fm.group(3):
-            freq = 2  # двічі
-        elif fm.group(4):
-            freq = 3  # тричі
-        elif fm.group(5):
-            freq = int(fm.group(5))  # «2 times»
-        elif fm.group(6):
-            freq = 2  # twice
-        elif fm.group(7):
-            freq = 3  # three times
-    return single * freq
+    return float(m.group(1)) * frequency_at(text, m.end())
 
 
 class Extractor(Protocol):
@@ -337,6 +346,16 @@ def deterministic_extract(
     )
 
 
+def llm_confidence(agent_id: str, prompt_id: str | None, has_facts: bool) -> float:
+    """Впевненість LLM-шляху: виміряна для САМЕ цієї моделі й промпту, інакше
+    «не перевірено». Порожній витяг — 0.0, а не 1.0: «нічого не знайшли» не
+    означає «впевнені»."""
+    if not has_facts:
+        return 0.0
+    measured = confidence_for(agent_id, prompt_id)
+    return measured if measured is not None else UNVERIFIED_CONFIDENCE
+
+
 class StubExtractor:
     """Детермінований stub-екстрактор: Stage 2 напряму по сирому `doc.text`.
 
@@ -361,6 +380,7 @@ def _build_docref(
     extracted_by: str,
     prompt_id: str | None = None,
     title: str | None = None,
+    confidence: float | None = STUB_CONFIDENCE,
 ) -> DocumentReference:
     """FHIR DocumentReference з free-text іпостассю (Stage 1 SGR-summary або сирий
     текст). ``summary_text`` — та база, у яку вказують ``Provenance.source_span``."""
@@ -379,7 +399,7 @@ def _build_docref(
             source_doc_id=doc.id,
             extracted_by=extracted_by,
             prompt_id=prompt_id,
-            confidence=STUB_CONFIDENCE,
+            confidence=confidence,
         ),
     )
 
@@ -403,7 +423,9 @@ class TwoStageExtractor:
         )
         # Stage 2 тут детермінований, але читає він LLM-summary: чого модель не
         # внесла у стиснення, того регекс уже не поверне. Отже — «не перевірено».
-        ext.mean_confidence = UNVERIFIED_CONFIDENCE if ext.observations else 0.0
+        ext.mean_confidence = llm_confidence(
+            agent_id, l2b_stage1.prompt_id(), not ext.is_empty()
+        )
         ext.document_reference = _build_docref(
             doc, summary_text, patient_id,
             extracted_by=agent_id, prompt_id=l2b_stage1.prompt_id(),
@@ -449,7 +471,9 @@ class LoraStage2Extractor:
         )
         return ExtractionResult(
             observations=observations,
-            mean_confidence=UNVERIFIED_CONFIDENCE if observations else 0.0,
+            mean_confidence=llm_confidence(
+                agent("lora_stage2", self._s2_model), prompts, bool(observations)
+            ),
             document_reference=_build_docref(
                 doc, summary_text, patient_id,
                 extracted_by=agent("stage1", self._s1_model),
@@ -480,10 +504,77 @@ class NuExtractExtractor:
         )
         return ExtractionResult(
             observations=observations,
-            mean_confidence=UNVERIFIED_CONFIDENCE if observations else 0.0,
+            mean_confidence=llm_confidence(
+                agent_id, l2b_nuextract.prompt_id(), bool(observations)
+            ),
             document_reference=_build_docref(
                 doc, doc.text, patient_id,
                 extracted_by=agent_id, prompt_id=l2b_nuextract.prompt_id(),
+            ),
+        )
+
+
+class MedGemma2Extractor:
+    """L2b через MedGemma 2: твердження з цитатами → перевірка по оригіналу.
+
+    Модель пропонує факти через tool calling, кожен із дослівною цитатою; код
+    знаходить цитату в `doc.text`, перевіряє число й одиницю і сам кодує
+    (`l2b_medgemma2.to_resources`). Прийнятий факт має `source_span` в оригінал —
+    перший LLM-шлях, де провенанс доходить до символу.
+
+    Впевненість документа = виміряна для цієї моделі й промпту (або «не
+    перевірено») × частка тверджень, що НЕ провалили перевірку по оригіналу
+    (некодовані через межу словника не рахуються як провал). Множник лише знижує:
+    документ, де модель цитувала неіснуюче, має йти до людини (або до другої
+    спроби), навіть якщо модель загалом відкалібрована.
+    """
+
+    def __init__(
+        self, *, url: str | None = None, model: str | None = None,
+        name: str = "medgemma2", resolve_quant: bool = True,
+    ) -> None:
+        self._url = url or MEDGEMMA2_URL
+        self._model = model or MEDGEMMA2_MODEL
+        self._name = name
+        self._resolve_quant = resolve_quant
+        self._agent_id: str | None = None
+
+    @property
+    def agent_id(self) -> str:
+        """`medgemma2@<model>#<quant>` — ключ і провенансу, і калібрування."""
+        if self._agent_id is not None:
+            return self._agent_id
+        quant = (
+            llm_client.model_quant(self._url, self._model)
+            if self._resolve_quant else None
+        )
+        ident = agent(self._name, self._model, quant)
+        # Фіксуємо лише визначену ідентичність: сервер, що ще стартує, не має
+        # назавжди позбавити провенанс квантизації (і промахнутись калібруванням).
+        if quant is not None or not self._resolve_quant:
+            self._agent_id = ident
+        return ident
+
+    def extract(self, doc: Document, patient_id: str) -> ExtractionResult:
+        claims = l2b_medgemma2.propose_facts(doc.text, url=self._url, model=self._model)
+        pid = l2b_medgemma2.prompt_id()
+        obs, meds, conds, rejected = l2b_medgemma2.to_resources(
+            claims, doc, patient_id, extracted_by=self.agent_id, prompt_id=pid,
+        )
+        failed = sum(
+            1 for r in rejected if r["reason"] in l2b_medgemma2.VERIFICATION_FAILURES
+        )
+        base = llm_confidence(self.agent_id, pid, bool(obs or meds or conds))
+        confidence = base * (1 - failed / len(claims)) if claims else 0.0
+        return ExtractionResult(
+            observations=obs, medications=meds, conditions=conds,
+            mean_confidence=round(confidence, 3),
+            rejected_claims=rejected,
+            # Free-text іпостась тут — оригінал, а не текст моделі: prompt_id=None,
+            # тож UI не позначить його як згенерований (бо він і не згенерований).
+            document_reference=_build_docref(
+                doc, doc.text, patient_id, extracted_by=self.agent_id,
+                title=f"source text: {doc.id}", confidence=None,
             ),
         )
 
@@ -519,7 +610,7 @@ class OcrLabExtractor:
         )
         return ExtractionResult(
             observations=observations,
-            mean_confidence=UNVERIFIED_CONFIDENCE if observations else 0.0,
+            mean_confidence=llm_confidence(agent_id, None, bool(observations)),
             document_reference=_build_docref(
                 doc, doc.text, patient_id, extracted_by=agent_id,
             ),

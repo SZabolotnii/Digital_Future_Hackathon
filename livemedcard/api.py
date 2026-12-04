@@ -38,12 +38,17 @@ from fastapi import Body, Depends, FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
-from . import economics, governance, history
+from . import economics, governance, history, qa_agent
 from .calibration import calibration_summary
 from .bundle import from_bundle, to_bundle
 from .config import (
     EXTRACTOR,
+    FALLBACK_EXTRACTOR,
+    FALLBACK_MODEL,
+    FALLBACK_URL,
     IMAGE_OCR,
+    MEDGEMMA2_MODEL,
+    MEDGEMMA2_URL,
     MAX_DOC_CHARS,
     METRICS_HISTORY_PATH,
     PERSIST_PATH,
@@ -58,6 +63,7 @@ from .layers.l2b_ocrlab import OcrLabError
 from .layers.l2b_extractor import (
     Extractor,
     LoraStage2Extractor,
+    MedGemma2Extractor,
     NuExtractExtractor,
     OcrLabExtractor,
     StubExtractor,
@@ -90,7 +96,10 @@ def _new_patient() -> Patient:
 
 
 def _make_extractor() -> Extractor:
-    """Екстрактор L2b: 'ocrlab' | 'nuextract' | 'two_stage_lora' | 'two_stage' | 'stub'."""
+    """Екстрактор L2b: 'ocrlab' | 'nuextract' | 'two_stage_lora' | 'two_stage' |
+    'medgemma2' | 'stub'."""
+    if EXTRACTOR == "medgemma2":
+        return MedGemma2Extractor()
     if EXTRACTOR == "ocrlab":
         return OcrLabExtractor()
     if EXTRACTOR == "nuextract":
@@ -100,6 +109,22 @@ def _make_extractor() -> Extractor:
     if EXTRACTOR == "two_stage":
         return TwoStageExtractor()
     return StubExtractor()
+
+
+def _make_fallback() -> Extractor | None:
+    """Друга спроба перед викликом людини (FPA): той самий витяг з перевіркою
+    цитат, але іншою моделлю (типово MedGemma 2 26B MoE). Порожньо → немає."""
+    if FALLBACK_EXTRACTOR == "medgemma2":
+        # Ім'я сімейства те саме, що в основного шляху: модель у id вже розрізняє
+        # E4B і 26B, а калібрування ключується саме `medgemma2@<model>#<quant>`.
+        return MedGemma2Extractor(url=FALLBACK_URL, model=FALLBACK_MODEL)
+    return None
+
+
+def _new_card() -> LiveMedCard:
+    return LiveMedCard(
+        _new_patient(), _make_extractor(), fallback_extractor=_make_fallback(),
+    )
 
 
 def _photo_ocr_mode() -> str:
@@ -133,7 +158,7 @@ class _State:
 
 def _seeded_card() -> LiveMedCard:
     """Свіжа картка; для публічного демо — одразу із сід-таймлайном (stub, миттєво)."""
-    card = LiveMedCard(_new_patient(), _make_extractor())
+    card = _new_card()
     if SEED_SAMPLES:
         card.ingest_all([Document(**d) for d in load_sample_docs(SEED_SAMPLES)])
     return card
@@ -143,6 +168,9 @@ def _initial_card() -> LiveMedCard:
     if PERSIST_PATH:
         loaded = load_card(PERSIST_PATH, _make_extractor())
         if loaded is not None:
+            # Друга спроба — налаштування розгортання, а не стан картки: у знімку
+            # її немає, тож підключаємо ту, що задана зараз.
+            loaded.fallback_extractor = _make_fallback()
             return loaded
     return _seeded_card()
 
@@ -216,9 +244,12 @@ def ingest(doc: Document, state: _State = Depends(_get_state)):
             status_code=413,
             detail=f"Документ завеликий (> {MAX_DOC_CHARS} символів)",
         )
-    with state.lock:
-        report = state.card.ingest(doc)
-        state.autosave()
+    try:
+        with state.lock:
+            report = state.card.ingest(doc)
+            state.autosave()
+    except LLMError as exc:  # LLM-екстрактор (medgemma2 тощо) недоступний
+        raise HTTPException(status_code=503, detail=str(exc))
     return report
 
 
@@ -257,6 +288,13 @@ def ingest_image(req: ImageIngestRequest, state: _State = Depends(_get_state)):
         elif img_backend == "nuextract":
             text = l2b_nuextract.image_to_markdown(req.image_base64)
             img_extractor = NuExtractExtractor()
+        elif img_backend == "medgemma2":
+            # MedGemma 2 читає фото сама (vision), а витяг іде з перевіркою цитат
+            # по цій транскрипції — тож span-и вказують у текст, який бачить людина.
+            text = OcrService.perform_ocr(
+                req.image_base64, model=MEDGEMMA2_MODEL, base_url=MEDGEMMA2_URL,
+            )
+            img_extractor = MedGemma2Extractor()
         elif img_backend == "ppocr":
             # PP-OCR лише транскрибує (детекція рядків + розпізнавання), тож факти
             # з нього бере дефолтний детермінований екстрактор картки — без LLM.
@@ -293,7 +331,7 @@ def ingest_image(req: ImageIngestRequest, state: _State = Depends(_get_state)):
         with state.lock:
             report = state.card.ingest(doc, extractor=img_extractor)
             state.autosave()
-    except OcrLabError as exc:  # витяг фактів Stage 2 у хмарному Lab
+    except (OcrLabError, LLMError) as exc:  # витяг фактів Stage 2 (хмара / локальна LLM)
         raise HTTPException(status_code=503, detail=str(exc))
     return report
 
@@ -328,7 +366,7 @@ def ingest_samples(lang: str = "uk", state: _State = Depends(_get_state)):
 @app.post("/reset")
 def reset(state: _State = Depends(_get_state)):
     with state.lock:
-        state.card = LiveMedCard(_new_patient(), _make_extractor())
+        state.card = _new_card()
         state.autosave()
         return {"status": "reset", "patient": state.card.patient.id}
 
@@ -402,6 +440,7 @@ def import_bundle(bundle: dict = Body(...), state: _State = Depends(_get_state))
         card = from_bundle(bundle, _make_extractor())
     except (ValueError, KeyError, TypeError) as exc:
         raise HTTPException(status_code=422, detail=f"Некоректний Bundle: {exc}")
+    card.fallback_extractor = _make_fallback()  # налаштування розгортання, не стан
     with state.lock:
         state.card = card
         state.autosave()
@@ -845,8 +884,15 @@ def get_state_endpoint(lang: str = "uk", state: _State = Depends(_get_state)):
         }
 
 
-@app.post("/ask", response_model=Answer)
-def ask(req: AskRequest, state: _State = Depends(_get_state)) -> Answer:
+@app.post("/ask", response_model=Answer | qa_agent.AgentAnswer)
+def ask(req: AskRequest, state: _State = Depends(_get_state)):
+    if qa_agent.enabled():
+        # Пілот агентного Q&A (`LMC_QA_AGENT`): мережеві виклики моделі тривають
+        # секунди, тож під замком береться лише копія картки, а відповідь
+        # будується вже без нього — інакше одне питання блокувало б ingest.
+        with state.lock:
+            snapshot = state.card.snapshot()
+        return qa_agent.answer_question(LiveMedCard.from_snapshot(snapshot), req.question)
     with state.lock:
         card = state.card
         qa = QA(

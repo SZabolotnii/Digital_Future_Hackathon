@@ -44,6 +44,10 @@ class ExtractionResult(BaseModel):
     medications: list[MedicationRequest] = Field(default_factory=list)
     mean_confidence: float = 1.0
     document_reference: Optional[DocumentReference] = None
+    # Твердження моделі, які не пройшли перевірку по оригіналу (цитати нема в
+    # тексті, число не з цитати, код не знайдено) — з причиною. Заповнює
+    # `MedGemma2Extractor`; для решти шляхів порожньо.
+    rejected_claims: list[dict] = Field(default_factory=list)
 
     def is_empty(self) -> bool:
         return not (self.observations or self.conditions or self.medications)

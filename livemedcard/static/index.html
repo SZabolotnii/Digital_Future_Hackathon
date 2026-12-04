@@ -782,6 +782,7 @@ const I18N = {
     toastEscalated:'Processed · escalated to human', toastAuto:'Processed · auto',
     toastNoFacts:'Document saved, but no measurements were extracted',
     errorPrefix:'Error: ', selected:name=>`Selected: ${name}`,
+    qaGenerated:n=>`written by the model from verified record items${n?` · ${n} unverified claim(s) dropped`:''}`,
     chips:['What about kidneys over the last year?','When did creatinine first appear?',
       'What medications and any interactions?','What is new recently?'],
     story:(docs,pair)=>`One timeline from ${docs} documents. The card flagged a dangerous combination — <b>${pair}</b> — deterministically, by safety rules, not by AI guess. See the red alert in the Safety panel.`,
@@ -924,6 +925,7 @@ const I18N = {
     toastEscalated:'Оброблено · ескалація до людини', toastAuto:'Оброблено · авто',
     toastNoFacts:'Документ збережено, але жодного показника не витягнуто',
     errorPrefix:'Помилка: ', selected:name=>`Вибрано: ${name}`,
+    qaGenerated:n=>`написано моделлю з перевірених записів картки${n?` · відкинуто неперевірених тверджень: ${n}`:''}`,
     chips:['Що з нирками за останній рік?','Коли вперше з’явився креатинін?',
       'Які ліки приймає і чи є взаємодії?','Що нового останнім часом?'],
     story:(docs,pair)=>`Один таймлайн із ${docs} документів. Картка помітила небезпечну комбінацію — <b>${pair}</b> — детерміновано, правилами безпеки, а не «на думку» ШІ. Дивіться червоний сигнал у панелі безпеки.`,
@@ -1606,11 +1608,17 @@ $('#story-x').onclick=()=>{localStorage.setItem('lmc_story_off','1');$('#story')
 async function ask(q){
   q=(q||$('#q').value).trim(); if(!q)return;
   const log=$('#log');
-  log.insertAdjacentHTML('beforeend',`<div class="bubble q">${q}</div>`);
+  log.insertAdjacentHTML('beforeend',`<div class="bubble q">${escHtml(q)}</div>`);
   $('#q').value='';log.scrollTop=log.scrollHeight;
   try{const a=await api('/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q})});
-    const src=a.sources&&a.sources.length?`<span class="src">${a.sources.join(', ')}</span>`:'';
-    log.insertAdjacentHTML('beforeend',`<div class="bubble a">${a.text}${src}</div>`);
+    const src=a.sources&&a.sources.length?`<span class="src">${escHtml(a.sources.join(', '))}</span>`:'';
+    // Агентний пілот (LMC_QA_AGENT): текст написала модель — це видно (ст. 13), і
+    // видно, скільки її тверджень код відкинув. Екранування обов'язкове: текст
+    // моделі може нести розмітку з документа.
+    const gen=a.generated?`<span class="src">${escHtml(I18N[LANG].qaGenerated(
+      (a.dropped_claims||[]).length))}</span>`:'';
+    log.insertAdjacentHTML('beforeend',
+      `<div class="bubble a" style="white-space:pre-line">${escHtml(a.text||'')}${src}${gen}</div>`);
     log.scrollTop=log.scrollHeight;
   }catch(e){toast(I18N[LANG].errorPrefix+e.message);}
 }

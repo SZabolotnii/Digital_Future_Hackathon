@@ -16,6 +16,17 @@
 
     uv run python bench/run_extraction_bench.py                  # stub
     uv run python bench/run_extraction_bench.py --write-calibration
+    # LLM-шляхи (потрібен живий сервер):
+    uv run python bench/run_extraction_bench.py --extractor medgemma2 \
+        --model medgemma-2-e4b-it --out bench/extraction_results_medgemma2-e4b.json
+    # друга спроба (фаза 3): E4B → 26B MoE, частка знятих ескалацій
+    uv run python bench/run_extraction_bench.py --extractor medgemma2 \
+        --model medgemma-2-e4b-it --fallback-model medgemma-2-26b-a4b-it
+
+Калібрування пишеться за ідентичністю агента (`medgemma2@<model>#<quant>`) і
+відбитком промпту: запис чинний лише для тієї моделі й того промпту, з якими
+його знято (`livemedcard/calibration.py`). Записи інших екстракторів у файлі
+зберігаються.
 """
 from __future__ import annotations
 
@@ -25,10 +36,14 @@ from collections import defaultdict
 from datetime import datetime
 from math import sqrt
 from pathlib import Path
+from time import perf_counter
 
+from livemedcard import economics
 from livemedcard.config import DATA_DIR
 from livemedcard.dto import Document
 from livemedcard.fhir import loinc_of, rxnorm_of
+from livemedcard.layers import l3_router
+from livemedcard.units import canonical
 from livemedcard.layers.l2b_extractor import StubExtractor
 
 GOLD = Path(__file__).with_name("extraction_gold.json")
@@ -56,7 +71,14 @@ def wilson_lower(hits: int, n: int, z: float = 1.96) -> float:
 
 
 def _norm_unit(unit) -> str:
-    return (unit or "").strip().lower()
+    """Одиниця так, як її бачить шар безпеки (`units.canonical`), а не як рядок.
+
+    «µmol/L» і «μmol/L» (мікро-знак і грецька мю) для L2a — одна одиниця, тож і
+    тут не мають бути різними. А «μмоль/л» (мю + кирилиця, як переписує OCR)
+    канонічною не стає — і це правильно рахується як промах: межі для такої
+    одиниці L2a не перевірить.
+    """
+    return canonical(unit) or ""
 
 
 def _fact_key(loinc, value, unit) -> tuple:
@@ -96,18 +118,83 @@ def _prf(tp: int, fp: int, fn: int) -> dict:
     }
 
 
-def run(extractor, gold: dict) -> dict:
-    per_doc, misses = [], []
+def identity(extractor, results: list) -> tuple[str, str | None]:
+    """Ключ калібрування: що витягувало і з яким промптом.
+
+    Береться з провенансу фактів (те, що система справді записала), а не з
+    аргументів запуску — інакше калібрування могло б описувати не ту модель,
+    яку потім побачить `confidence_for`.
+    """
+    ident = getattr(extractor, "agent_id", None)
+    if ident:  # екстрактор сам знає, хто він (MedGemma 2) — не вгадуємо з фактів
+        from livemedcard.layers import l2b_medgemma2
+
+        return ident, l2b_medgemma2.prompt_id()
+    for r in results:
+        for res in (*r.observations, *r.medications, *r.conditions):
+            p = res.provenance
+            if p is not None:
+                return p.extracted_by, p.prompt_id
+    return type(extractor).__name__, None
+
+
+def _hazard(result) -> str:
+    return economics.hazard_of(
+        has_medications=bool(result.medications),
+        has_observations=bool(result.observations),
+    )
+
+
+def run(extractor, gold: dict, *, fallback=None) -> dict:
+    """Прогін по корпусу. `fallback` — друга спроба за правилом `pipeline.ingest`.
+
+    З `fallback` метрики якості рахуються по ОБРАНОМУ результату (кращий за
+    впевненістю з двох, як у картці), а в `reinvocation` — скільки документів
+    перевикликано, скільки з них отримали кращий результат і скільки ескалацій
+    через впевненість лишилось до і після.
+    """
+    per_doc, misses, results, primary = [], [], [], []
     agg = defaultdict(lambda: {"tp": 0, "fp": 0, "fn": 0})
+    reinv = {"documents": 0, "reinvoked": 0, "swapped": 0,
+             "escalated_before": 0, "escalated_after": 0}
+    rejected_total = claims_total = 0
 
     for g in gold["documents"]:
         doc = Document(
             id=g["id"], text=g["text"], kind=g["kind"],
             received_at=datetime.fromisoformat(g["received_at"]),
         )
+        t0 = perf_counter()
         result = extractor.extract(doc, "bench-patient")
+        first = result
+        attempts = 1
+        if fallback is not None:
+            reinv["documents"] += 1
+            hazard = _hazard(result)
+            before = result.mean_confidence < economics.escalation_threshold(hazard)
+            reinv["escalated_before"] += before
+            if l3_router.should_reinvoke(result.mean_confidence, hazard, attempts):
+                attempts += 1
+                reinv["reinvoked"] += 1
+                retry = fallback.extract(doc, "bench-patient")
+                if retry.mean_confidence > result.mean_confidence:
+                    result = retry
+                    reinv["swapped"] += 1
+            reinv["escalated_after"] += (
+                result.mean_confidence < economics.escalation_threshold(_hazard(result))
+            )
+        latency_ms = round((perf_counter() - t0) * 1000, 1)
+        primary.append(first)
+        results.append(result)
         got_f, got_m = _extracted_keys(result)
         want_f, want_m = _expected_keys(g)
+        rejected = getattr(result, "rejected_claims", []) or []
+        n_claims = (
+            len(result.observations) + len(result.medications)
+            + len(result.conditions) + len(rejected)
+        )
+        rejected_total += len(rejected)
+        claims_total += n_claims
 
         for scope, got, want in (("facts", got_f, want_f), ("medications", got_m, want_m)):
             tp, fp, fn = len(got & want), len(got - want), len(want - got)
@@ -122,12 +209,23 @@ def run(extractor, gold: dict) -> dict:
                     "spurious": sorted(str(x) for x in (got - want)),
                 })
 
+        spans = [
+            res.provenance.source_span
+            for res in (*result.observations, *result.medications, *result.conditions)
+            if res.provenance is not None
+        ]
         per_doc.append({
             "id": g["id"], "lang": g["lang"], "kind": g["kind"], "probes": g["probes"],
             "facts": _prf(len(got_f & want_f), len(got_f - want_f), len(want_f - got_f)),
             "medications": _prf(
                 len(got_m & want_m), len(got_m - want_m), len(want_m - got_m)
             ),
+            "latency_ms": latency_ms,
+            "confidence": result.mean_confidence,
+            "attempts": attempts,
+            "facts_with_span": sum(1 for sp in spans if sp is not None),
+            "facts_total": len(spans),
+            "rejected_claims": rejected,
         })
 
     summary = {k: _prf(v["tp"], v["fp"], v["fn"]) for k, v in agg.items()}
@@ -135,59 +233,147 @@ def run(extractor, gold: dict) -> dict:
         stats["wilson_recall_low"] = round(
             wilson_lower(stats["tp"], stats["tp"] + stats["fn"]), 3
         )
-    return {"summary": summary, "documents": per_doc, "misses": misses}
+    latencies = sorted(d["latency_ms"] for d in per_doc)
+    spans_ok = sum(d["facts_with_span"] for d in per_doc)
+    spans_all = sum(d["facts_total"] for d in per_doc)
+    # Ідентичність — основного екстрактора: при другій спробі частина
+    # результатів належить fallback-у, і за ними ключ калібрування був би чужим.
+    agent_id, prompt = identity(extractor, primary)
+    report = {
+        "agent": agent_id, "prompt_id": prompt,
+        "summary": summary, "documents": per_doc, "misses": misses,
+        "latency_ms": {
+            "mean": round(sum(latencies) / len(latencies), 1) if latencies else None,
+            "p50": latencies[len(latencies) // 2] if latencies else None,
+            "max": latencies[-1] if latencies else None,
+        },
+        # Частка витягнутих ресурсів, що мають span в оригінал (провенанс до символу).
+        "span_coverage": round(spans_ok / spans_all, 3) if spans_all else None,
+        # Частка тверджень моделі, відкинутих перевіркою цитат — проксі галюцинацій.
+        "claim_rejection_rate": (
+            round(rejected_total / claims_total, 3) if claims_total else None
+        ),
+    }
+    if fallback is not None:
+        reinv["fallback_agent"] = identity(fallback, [])[0]
+        report["reinvocation"] = reinv
+    return report
+
+
+def make_extractor(kind: str, *, model: str | None = None, url: str | None = None,
+                   name: str | None = None):
+    """Екстрактор за назвою режиму `LMC_EXTRACTOR` (LLM-шляхи — ліниво)."""
+    from livemedcard.layers import l2b_extractor as x
+
+    if kind == "stub":
+        return StubExtractor()
+    if kind == "medgemma2":
+        return x.MedGemma2Extractor(model=model, url=url, name=name or "medgemma2")
+    if kind == "two_stage":
+        return x.TwoStageExtractor(model=model)
+    if kind == "two_stage_lora":
+        return x.LoraStage2Extractor()
+    if kind == "nuextract":
+        return x.NuExtractExtractor(**{k: v for k, v in (("model", model), ("url", url)) if v})
+    raise ValueError(kind)
+
+
+def calibration_entry(report: dict, gold: dict) -> dict:
+    s = report["summary"]["all"]
+    return {
+        "recall": s["recall"],
+        "precision": s["precision"],
+        "n": s["tp"] + s["fn"],
+        "wilson_low": s["wilson_recall_low"],
+        "prompt_id": report["prompt_id"],
+        "gold_version": gold["version"],
+        "measured_at": report["measured_at"],
+    }
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--extractor", default="stub", choices=["stub"],
-                    help="LLM-шляхи вимагають живих серверів; тут лише offline")
+    ap = argparse.ArgumentParser(description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--extractor", default="stub",
+                    choices=["stub", "medgemma2", "two_stage", "two_stage_lora", "nuextract"],
+                    help="LLM-шляхи вимагають живого сервера; stub — offline")
+    ap.add_argument("--model", help="id моделі на сервері (LLM-шляхи)")
+    ap.add_argument("--url", help="OpenAI-сумісний ендпойнт (LLM-шляхи)")
+    ap.add_argument("--fallback-model",
+                    help="друга спроба MedGemma 2 іншою моделлю (фаза 3, напр. 26B MoE)")
+    ap.add_argument("--fallback-url", help="ендпойнт другої спроби (типово --url)")
+    ap.add_argument("--gold", type=Path, default=GOLD,
+                    help="корпус (типово extraction_gold.json; відкладений — "
+                         "extraction_holdout.json, з нього калібруються LLM-шляхи)")
+    ap.add_argument("--out", type=Path, default=OUT, help="куди писати звіт")
     ap.add_argument("--write-calibration", action="store_true",
                     help="записати виміряну впевненість у data/extractor_calibration.json")
     args = ap.parse_args()
 
-    gold = json.loads(GOLD.read_text(encoding="utf-8"))
-    extractor = StubExtractor()
+    gold = json.loads(args.gold.read_text(encoding="utf-8"))
+    extractor = make_extractor(args.extractor, model=args.model, url=args.url)
+    fallback = (
+        make_extractor("medgemma2", model=args.fallback_model,
+                       url=args.fallback_url or args.url)
+        if args.fallback_model else None
+    )
     report = {
         "extractor": args.extractor,
         "gold_version": gold["version"],
         "measured_at": datetime.now().date().isoformat(),
-        **run(extractor, gold),
+        **run(extractor, gold, fallback=fallback),
     }
-    OUT.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    args.out.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n",
+                        encoding="utf-8")
 
     s = report["summary"]
-    print(f"{args.extractor}: корпус {len(gold['documents'])} документів "
-          f"(gold {gold['version']})")
+    print(f"{report['agent']} (prompt {report['prompt_id']}): корпус "
+          f"{len(gold['documents'])} документів (gold {gold['version']})")
     for scope in ("all", "facts", "medications", "lang:uk", "lang:en"):
-        x = s[scope]
+        x = s.get(scope)
+        if x is None:
+            continue
         print(f"  {scope:<14} P={x['precision']} R={x['recall']} F1={x['f1']} "
               f"(Wilson low {x['wilson_recall_low']}) tp={x['tp']} fp={x['fp']} fn={x['fn']}")
+    lat = report["latency_ms"]
+    print(f"  латентність  mean={lat['mean']} мс p50={lat['p50']} max={lat['max']}")
+    print(f"  span-покриття {report['span_coverage']}; відкинуто тверджень "
+          f"{report['claim_rejection_rate']}")
+    if "reinvocation" in report:
+        r = report["reinvocation"]
+        print(f"  друга спроба ({r['fallback_agent']}): перевикликано {r['reinvoked']}/"
+              f"{r['documents']}, кращий результат {r['swapped']}; ескалацій за "
+              f"впевненістю {r['escalated_before']} → {r['escalated_after']}")
     if report["misses"]:
-        print(f"\n  розходжень: {len(report['misses'])} — див. {OUT.name}")
+        print(f"\n  розходжень: {len(report['misses'])} — див. {args.out}")
 
     if args.write_calibration:
+        if "reinvocation" in report:
+            raise SystemExit("калібрування пишеться лише для одного екстрактора, без --fallback")
+        existing = {}
+        if CALIBRATION.exists():
+            try:
+                existing = json.loads(CALIBRATION.read_text(encoding="utf-8"))
+            except json.JSONDecodeError:
+                existing = {}
+        extractors = dict(existing.get("extractors", {}))
+        extractors[report["agent"]] = calibration_entry(report, gold)
         payload = {
             "_note": (
                 "Виміряна впевненість витягу. Береться нижня межа Вілсона для "
                 "recall, а не точкова оцінка: недооцінювати себе безпечно. "
-                "Оновлювати через bench/run_extraction_bench.py --write-calibration."
+                "Ключ — ідентичність агента (модель + квантизація); запис чинний "
+                "лише при тому самому prompt_id. Оновлювати через "
+                "bench/run_extraction_bench.py --write-calibration."
             ),
             "gold_version": gold["version"],
             "measured_at": report["measured_at"],
-            "extractors": {
-                "StubExtractor": {
-                    "recall": s["all"]["recall"],
-                    "precision": s["all"]["precision"],
-                    "n": s["all"]["tp"] + s["all"]["fn"],
-                    "wilson_low": s["all"]["wilson_recall_low"],
-                }
-            },
+            "extractors": extractors,
         }
         CALIBRATION.write_text(
             json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
         )
-        print(f"\n  калібрування записано: {CALIBRATION}")
+        print(f"\n  калібрування записано: {CALIBRATION} [{report['agent']}]")
 
 
 if __name__ == "__main__":

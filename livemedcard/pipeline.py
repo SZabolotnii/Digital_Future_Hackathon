@@ -38,6 +38,16 @@ from .stores import FactStore, KnowledgeGraph
 from .temporal import TemporalGraph, build as build_temporal
 
 
+def _extractor_id(extractor: object) -> str:
+    """Що саме витягувало: `agent_id` (модель + квантизація), інакше ім'я класу.
+
+    Основний шлях і друга спроба можуть бути одним класом з різними моделями
+    (MedGemma 2 E4B → 26B); ім'я класу зробило б їх у журналі нерозрізненними.
+    """
+    ident = getattr(extractor, "agent_id", None)
+    return ident if isinstance(ident, str) and ident else type(extractor).__name__
+
+
 def _assert_provenance(ext: ExtractionResult) -> None:
     """Інваріант: кожен витягнутий факт має провенанс із ``source_doc_id``.
 
@@ -217,7 +227,7 @@ class LiveMedCard:
         active = extractor or self.extractor
         started = perf_counter()
         ext = active.extract(doc, self.patient.id)
-        used = type(active).__name__
+        used = _extractor_id(active)
         attempts = 1
 
         # ── L3: друга спроба перед тим, як кликати людину ──────────────────────
@@ -237,7 +247,7 @@ class LiveMedCard:
             # гіршою, і тоді повторна спроба має коштувати лише часу.
             if retry.mean_confidence > ext.mean_confidence:
                 ext = retry
-                used = type(self.fallback_extractor).__name__
+                used = _extractor_id(self.fallback_extractor)
                 hazard = economics.hazard_of(
                     has_medications=bool(ext.medications),
                     has_observations=bool(ext.observations),

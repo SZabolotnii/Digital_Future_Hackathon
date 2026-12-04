@@ -95,3 +95,38 @@ def test_measured_confidence_now_escalates_what_used_to_pass():
     card = LiveMedCard(Patient(id="p", gender="female", birthDate=date(1950, 1, 1)))
     report = card.ingest(_doc())
     assert report.decision.escalate is True
+
+
+def test_llm_calibrations_are_bound_to_the_current_prompt():
+    """Стале калібрування LLM-шляху валить збірку, як і стале калібрування stub.
+
+    Запис без `prompt_id` або з відбитком, що вже не відповідає коду, означав
+    би, що поріг ескалації порівнюється з числом, знятим з іншою системою.
+    Перезняти: ``bench/run_extraction_bench.py --extractor medgemma2 --gold
+    bench/extraction_holdout.json --write-calibration``.
+    """
+    from livemedcard.layers import l2b_medgemma2
+
+    current = {"medgemma2": l2b_medgemma2.prompt_id()}
+    for name, entry in calibration.calibration_summary()["extractors"].items():
+        if name == "StubExtractor":
+            continue
+        assert entry["prompt_id"], f"{name}: калібрування без prompt_id"
+        assert entry["gold_version"], f"{name}: невідомо, на якому корпусі міряно"
+        family = name.split("@", 1)[0]
+        if family in current:
+            assert entry["prompt_id"] == current[family], (
+                f"{name}: промпт змінився після калібрування")
+
+
+def test_llm_paths_are_calibrated_on_the_holdout_not_the_tuning_corpus():
+    """Промпт і код MedGemma 2 правились, дивлячись на extraction_gold.json, тож
+    калібрування з нього завищувало б впевненість. Береться відкладений корпус."""
+    for name, entry in calibration.calibration_summary()["extractors"].items():
+        if name.startswith("medgemma2"):
+            assert entry["gold_version"].startswith("holdout")
+
+
+def test_stub_calibration_keeps_its_own_corpus_provenance():
+    stub = calibration.calibration_summary()["extractors"]["StubExtractor"]
+    assert stub["gold_version"] == "1.0.0"

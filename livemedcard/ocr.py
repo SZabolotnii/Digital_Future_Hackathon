@@ -20,6 +20,10 @@ _OCR_PROMPT = (
     "You transcribe a medical document image into plain text. Follow these rules:\n"
     "1. LANGUAGE: keep the original language. Do NOT translate. No comments, "
     "headings, or explanations — output only the transcription.\n"
+    "1a. COPY CHARACTERS AS PRINTED: units, test names and symbols stay exactly as "
+    "in the image — 'µmol/L' stays 'µmol/L', 'mmol/L' never becomes 'ммоль/л', "
+    "'мкмоль/л' never becomes 'µmol/L'. Never translate or transliterate a unit. "
+    "Keep every word of the line, including headings and sentences around values.\n"
     "2. VALUES ARE CRITICAL: transcribe every number, unit and date exactly "
     "(e.g. '204 mg/dL', '8.2%', '06/13/2025'). Never omit a value.\n"
     "3. PAIR LABELS WITH THEIR VALUES: this may be a multi-column report where a "
@@ -44,8 +48,14 @@ class OcrService:
         return detect_model()
 
     @classmethod
-    def perform_ocr(cls, base64_image: str) -> str:
-        """Send base64 image to local vision LLM for transcription."""
+    def perform_ocr(
+        cls, base64_image: str, *, model: str | None = None, base_url: str | None = None,
+    ) -> str:
+        """Send base64 image to local vision LLM for transcription.
+
+        `model`/`base_url` — override (напр. MedGemma 2 при `LMC_IMAGE_OCR=medgemma2`);
+        за замовчуванням `OCR_MODEL` на `LMSTUDIO_URL`.
+        """
         # Strip potential data URL prefix, e.g. "data:image/png;base64,"
         if "," in base64_image:
             base64_image = base64_image.split(",", 1)[1]
@@ -70,7 +80,8 @@ class OcrService:
                 # OCR мусить цілитись у КОНКРЕТНУ vision-модель (OCR_MODEL), а не в
                 # «першу завантажену»: інакше text-only модель (напр. 27B) перехопить
                 # запит і поверне 500 на зображення. Auto-detect тут недоречний.
-                model=OCR_MODEL,
+                model=model or OCR_MODEL,
+                base_url=base_url,
                 max_tokens=4096,  # щільні звіти не влазять у 2048
                 timeout=180.0,  # vision inference is slow
                 service_name="LM Studio",
