@@ -46,3 +46,6 @@ infra/terraform/.terraform/
 # Значення, яких не має бути в публічному репо (адреса для алертів).
 infra/terraform/local.auto.tfvars
 *.tfplan
+
+# Промо-ролики (LinkedIn/Facebook) і скрипти запису — локальні робочі матеріали.
+LiveMedCard_promo/
