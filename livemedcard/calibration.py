@@ -17,6 +17,12 @@
 
 Без файла калібрування поведінка лишається колишньою: `UNVERIFIED_CONFIDENCE`.
 Відсутність вимірювання не привід вважати витяг надійним.
+
+**Ключ — те, що витягувало, а не клас коду.** Для LLM-шляхів запис береться за
+`agent@model` (з квантизацією) і чинний лише при тому самому відбитку промпту
+(`prompt_id`). Заміна MedGemma 1.5 → 2, Q8 → Q4 чи правка промпту робить
+записане число недійсним автоматично — так само, як `ruleset_version()` для
+правил: модель неможливо змінити так, щоб калібрування цього не помітило.
 """
 from __future__ import annotations
 
@@ -44,10 +50,17 @@ def _data() -> dict:
         return {}
 
 
-def confidence_for(extractor: str) -> Optional[float]:
-    """Виміряна впевненість екстрактора або None, якщо його не міряли."""
+def confidence_for(extractor: str, prompt_id: Optional[str] = None) -> Optional[float]:
+    """Виміряна впевненість екстрактора або None, якщо його не міряли.
+
+    `extractor` — ідентифікатор агента (`StubExtractor`, `medgemma2@<model>#<quant>`).
+    Запис, знятий з іншим промптом, вважається відсутнім: його число описує
+    іншу систему.
+    """
     entry = _data().get("extractors", {}).get(extractor)
     if not entry:
+        return None
+    if entry.get("prompt_id") != prompt_id:
         return None
     value = entry.get("wilson_low")
     return float(value) if isinstance(value, (int, float)) else None
@@ -70,6 +83,11 @@ def calibration_summary() -> dict:
                 "precision": e.get("precision"),
                 "confidence_used": e.get("wilson_low"),
                 "n_fields": e.get("n"),
+                "prompt_id": e.get("prompt_id"),
+                # Корпус і дата — на запис, не на файл: stub міряли на основному
+                # корпусі, LLM-шляхи — на відкладеному, і змішувати їх не можна.
+                "gold_version": e.get("gold_version", data.get("gold_version")),
+                "measured_at": e.get("measured_at", data.get("measured_at")),
             }
             for name, e in extractors.items()
         },

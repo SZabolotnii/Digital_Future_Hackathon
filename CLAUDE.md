@@ -18,13 +18,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `economics.py` — **економіка рішень TRACE**: поріг ескалації не константа, а `c* = 1 − C_human/(π·C_harm)`; залежить від того, чим ризикує документ (`Hazard`: ліки → ≈0.97, показники → 0.8). Живі числа — у `/metrics.economics`; модель і чутливість — `docs/economics.md`
 - `stores.py` — `FactStore` (KV-T, ідемпотентний, індекс за LOINC; `KVTFact` несе `source_doc_id` + **`source_span`** — span-рівневий провенанс) + `KnowledgeGraph` (networkx; ребра `derived_from` факт→`Document/{id}`, вузол-документ тримає free-text)
 - `reference.py` + `data/*.json` — відкриті довідкові БД; loader-и кешовані й повертають незмінні структури; `range_for(loinc, sex)` — межі за статтю
-- `layers/` — шари TRACE: `l1_safety` (взаємодії/дози), `l2a_trends` (тренди/межі, за статтю), `l2b_extractor` (екстрактори L2b: `StubExtractor` (offline, `deterministic_extract`; зберігає сирий текст як `DocumentReference` — free-text іпостась для span/QA), `TwoStageExtractor` (Stage1+детермінований Stage2), `LoraStage2Extractor` (Stage1+LoRA Stage2); доза×кратність; **дата на факт** або fallback `received_at`; **стабільні хеш-id**; **`source_span`** (offset у free-text) на факт у детермінованому шляху), `l2b_stage1` (Stage 1 SGR-стиснення → 9-key summary, free-text іпостась), `l2b_stage2_lora` (Stage 2 через FT база+LoRA → KVT4 → Observations, keyword→LOINC міст), `l2b_nuextract` (NuExtract3 VLM: image→markdown + markdown→JSON за шаблоном), `l3_router` (роутинг/ескалація)
+- `layers/` — шари TRACE: `l1_safety` (взаємодії/дози), `l2a_trends` (тренди/межі, за статтю), `l2b_extractor` (екстрактори L2b: `StubExtractor` (offline, `deterministic_extract`; зберігає сирий текст як `DocumentReference` — free-text іпостась для span/QA), `TwoStageExtractor` (Stage1+детермінований Stage2), `LoraStage2Extractor` (Stage1+LoRA Stage2); доза×кратність; **дата на факт** або fallback `received_at`; **стабільні хеш-id**; **`source_span`** (offset у free-text) на факт у детермінованому шляху), `l2b_stage1` (Stage 1 SGR-стиснення → 9-key summary, free-text іпостась), `l2b_stage2_lora` (Stage 2 через FT база+LoRA → KVT4 → Observations, keyword→LOINC міст), `l2b_nuextract` (NuExtract3 VLM: image→markdown + markdown→JSON за шаблоном), `l2b_medgemma2` (MedGemma 2: tool calling з **дослівною цитатою** на факт; приймає код — див. нижче), `l3_router` (роутинг/ескалація)
 - `pipeline.py` — `LiveMedCard` (джерело істини FHIR-ресурсів; `snapshot`/`from_snapshot`, типізований аудит `AuditEntry`; тримає й `DocumentReference`-и — free-text іпостась, `_absorb_docref` додає summary у вузол `Document/{id}` графа); **`_assert_provenance`** — інваріант: витягнутий факт без `source_doc_id` відхиляється на межі `ingest` (`ValueError`)
 - `bundle.py` — експорт/імпорт FHIR Bundle; `repository.py` — персистентність у локальний JSON (пошкоджений знімок → явний `ValueError`, не мовчазний порожній старт)
 - `qa.py` — grounded Q&A з провенансом (за статтю); **білінгвальний**: `detect_lang` за питанням → відповідь UA/EN через каталог `_MSG`; keyword-мапи UA+EN для лаб/ліки-інтентів; freetext-гілка — **ранжований span-aware ретрив** через `retrieval.py`; `api.py` — FastAPI + UI (стан під `threading.Lock`, без `global`); `demo.py` — CLI-демо
 - `lang.py` — легкий детектор мови `detect_lang(text) -> 'uk'|'en'` (частка кирилиці); основа авто-вибору мови у білінгвальному режимі
 - `retrieval.py` — релевантнісний ретрив по free-text іпостасі (`chunk` → пасажі з offset-ами + `rank`): лексичне ранжування offline (дефолт), опційно семантичний косинус через `llm_client.embeddings` (`LMC_SEMANTIC_RETRIEVAL`), м'який відкат на лексику; живить freetext-Q&A. Ретрив НЕ породжує сигналів (межа детермінізму)
-- `llm_client.py` — спільний OpenAI-сумісний клієнт до локального сервера (LM Studio): `chat_completions(messages)` + `detect_model()` + `embeddings()` (семантичний ретрив); лише stdlib (`urllib`), щоб тести мокали `urllib.request.urlopen`. Спільний канал для OCR, Stage 1 і embeddings
+- `llm_client.py` — спільний OpenAI-сумісний клієнт до локального сервера (LM Studio): `chat_completions(messages)` + `chat_with_tools(messages, tools)` (tool calling, Gemma 4) + `detect_model()` + `embeddings()` (семантичний ретрив); лише stdlib (`urllib`), щоб тести мокали `urllib.request.urlopen`. Спільний канал для OCR, Stage 1 і embeddings. `strip_reasoning` знає три обгортки міркувань (Gemma 3 `<unusedNN>thought`, **Gemma 4 `<|channel>thought…<channel|>`**, `<think>`); `chat_template_kwargs.enable_thinking=false` іде на кожен запит (`LMC_DISABLE_THINKING`). `model_quant` — квантизація з `/api/v0/models` (LM Studio) або `/props` (llama-server) як частина ідентичності моделі
 - `ocr.py` — `OcrService`: OCR медичних зображень (vision-модель типу MedGemma). Делегує HTTP у `llm_client`, лишає лише vision-payload і промпт дослівної транскрипції. Крок image→text перед двоетапним L2b, **жодних висновків про безпеку**
 - `ppocr.py` — альтернативний драйвер Stage 1 (`LMC_IMAGE_OCR=ppocr`): PP-OCR, детекція рядків + розпізнавання, offline, 30 МБ ваг. Цінність не в точності, а в **геометрії**: `_rows_from_boxes` збирає рядок таблиці назад із боксів, тож назва показника і значення повертаються поруч і доходять до Stage 2. Apple Vision на тому самому бланку дає кращий текст і **нуль** кодованих показників, бо групує таблицю по колонках. У PP-OCRv6 **немає кирилиці** — для неї явно береться `eslav_PP-OCRv5_mobile_rec`, і `engine_id()` це називає (мовчазна підміна моделі несумісна з провенансом). Опційна залежність: `uv sync --extra ppocr`
 
@@ -55,7 +55,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 Калібрування, бенчмарк витягу і дрейф (принцип E; ст. 15):
 - `bench/extraction_gold.json` (+ `build_extraction_gold.py`) — gold-корпус витягу: 40 документів UA+EN, 60 полів. Кожен документ існує заради **названого явища** (`probes`), а не для кількості; кілька очікують **порожній** результат (діапазони норм, палата/телефон, заперечення) — на них міряється precision. Очікуване — те, що витягла б **людина**, інакше recall був би 1.0 за побудовою
 - `bench/run_extraction_bench.py` — **польові** precision/recall/F1: збіг це `(LOINC, значення ± допуск, одиниця)`, а не входження підрядка як у `run_bench.py`. Виміряно: P=0.962, R=0.850, Wilson-low **0.739**
-- `calibration.py` — `confidence_for(extractor)` читає `data/extractor_calibration.json`; `mean_confidence` stub-а тепер **виміряна величина**, не константа. Береться **нижня межа Вілсона**, не точковий recall: недооцінка коштує перевірки людиною, переоцінка — пропущеного факту. Без файла — відкат на `UNVERIFIED_CONFIDENCE`
+- `calibration.py` — `confidence_for(extractor, prompt_id)` читає `data/extractor_calibration.json`; `mean_confidence` stub-а тепер **виміряна величина**, не константа. Береться **нижня межа Вілсона**, не точковий recall: недооцінка коштує перевірки людиною, переоцінка — пропущеного факту. Без файла — відкат на `UNVERIFIED_CONFIDENCE`. **Ключ — `name@model#quant` + `prompt_id`**: інша модель, квантизація чи промпт → запис не чинний. Корпус і дата — на запис (`stub` — `1.0.0`, MedGemma 2 — `holdout-1.0`). `test_llm_calibrations_are_bound_to_the_current_prompt` валить збірку, якщо калібрування LLM застаріло
 - **Наслідок, який треба знати:** 0.739 нижче за обидва пороги (0.967/0.80), тож `escalation_rate` = 1.0 — автоматично не проходить нічого. Це не регресія, а зникнення довіри, для якої не було підстав. Деталі та знайдені дефекти — `docs/calibration.md`
 - **Дефекти, які знайшов корпус і які виправлено:** (1) одиниця бралася зі словника, а не з документа — «glucose 122 mg/dL» писалась як 122 mmol/L (major `range_breach` на нормальному значенні), а запобіжник `unit_mismatch` не міг спрацювати **ніколи**; тепер одиниця читається з тексту за закритим списком написань (`units.UNIT_PATTERN`), немає в тексті → `None`. (2) `_FREQ_RE` мав `(тріч)` замість `(трич)` — «тричі на добу» давало добову дозу втричі меншу. Записані й НЕ виправлені прогалини (щоб не підганяти систему під власну мірку): значення не впритул до терміна, табличні крапки-заповнювачі, «по 1 таблетці N мг»
 - **Згортання кириличних омоглифів** (`l2b_extractor._fold`, `tests/test_homoglyph_folding.py`): OCR-розпізнавачі кирилиці систематично русифікують українську (`Креатинін→Креатинин`), а словник шукає точний збіг — показник зникає з картки разом зі своїм сигналом. Згортання застосовується до **обох** боків порівняння й лише всередині пошуку; кожен символ 1:1, тож `source_span` лишається дійсним. Пастка, яку тест тримає: згортання самого тексту ламає більше, ніж лагодить — правильний «Аспірин» стає «Аспірін» (ліки зникають), а «Глікований гемоглобін» падає на longest-match «гемоглобін», і HbA1c 7.6 % стає гемоглобіном 7.6 в межах норми. **Пропущений факт міняється на хибно нормальний.** Латинсько-кириличні омоглифи свідомо НЕ згортаються (словник білінгвальний). Gold-корпус русифікації не містить, тож числа калібрування не змінились
@@ -74,7 +74,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ```bash
 uv run python -m livemedcard.demo            # E2E-демо в терміналі
 uv run uvicorn livemedcard.api:app --reload  # веб-UI на http://127.0.0.1:8000 + JSON API
-uv run --extra dev pytest -q                 # тести (274 шт.)
+uv run --extra dev pytest -q                 # тести (~375 шт.)
 uv run --extra dev pytest tests/test_pipeline.py -q   # один файл
 uv run --extra dev ruff check livemedcard tests       # лінтер (як у CI)
 LMC_PERSIST_PATH=~/lmc.json uv run uvicorn livemedcard.api:app  # з персистентністю
@@ -137,6 +137,36 @@ surface-ить **дату на факт** (`показник: значення (
   (дефолт `:1299`), модель `LMC_NUEXTRACT_MODEL`. Легкий деплой:
   `numind/NuExtract3-GGUF` через `llama-server --jinja --mmproj ...` (без torch,
   `chat_template_kwargs` проходить). KVT4→Observations через той самий міст keyword→LOINC.
+
+- `medgemma2` — **MedGemma 2** (`l2b_medgemma2`, `MedGemma2Extractor`; ADR і заміри —
+  `docs/medgemma2-integration.md`). Модель через tool calling (`record_facts`) пропонує
+  факт **з дослівною цитатою**; код у координатах ОРИГІНАЛУ перевіряє: цитата є в
+  тексті → термін із тим самим кодом є в цитаті → значення — перше виміряне число
+  після терміна (`numbers_in`: не частина слова, не десятковий хвіст, не кінець
+  діапазону, не дата) → одиниця одразу після числа (`unit_after`) → для ліків клауза
+  не каже «відмінено». Коди — словник, доза — `frequency_at`. Відкинуте — у
+  `ExtractionResult.rejected_claims`; впевненість = калібрована × (1 − провали/твердження)
+  (межа словника `uncoded_*` провалом не є). `prompt_id()` охоплює **промпт, схему
+  інструмента й код перевірки** (весь модуль) — правка модуля вимагає перекалібрування.
+  `LMC_MEDGEMMA2_URL`/`LMC_MEDGEMMA2_MODEL` (типово `medgemma-2-e4b-it`); фото —
+  `LMC_IMAGE_OCR=medgemma2`. Друга спроба 26B — `LMC_FALLBACK_EXTRACTOR=medgemma2`
+  (`LMC_FALLBACK_MODEL`, типово `medgemma-2-26b-a4b-it`); у журналі видно модель
+  (`pipeline._extractor_id`), а не клас.
+
+**Агентний Q&A (пілот, `LMC_QA_AGENT=1`, вимкнено за замовчуванням)** — `qa_agent.py`:
+модель викликає лише read-only інструменти над карткою (`search_facts`, `get_timeline`,
+`list_medications`, `list_signals`, `search_documents`; кожен елемент має ref) і
+завершує `answer(claims=[{text, refs}])`. Код показує твердження, лише якщо всі refs
+видано в цій сесії до `answer`, а кожне число й кожна дата тексту є серед чисел/дат
+цитованих елементів (коди LOINC/RxNorm числами не вважаються). Інакше — детермінований
+`QA.ask`. `/ask` бере копію картки під замком. AST-тест: модуль не імпортує `Signal`.
+
+**Відкладений корпус** `bench/extraction_holdout.json` (16 док., 25 полів) — з нього
+калібруються LLM-шляхи (`--gold bench/extraction_holdout.json --write-calibration`).
+Не правити систему, дивлячись на його промахи: тоді він перестає бути відкладеним.
+`bench/run_image_extraction_bench.py` — фото→факти (рендер корпусу в PNG,
+`uv run --with pillow`). LM Studio на цьому Mac може слухати не 1234, а **1235** — перевіряй
+`lms server status`; `TwoStageExtractor` ходить на `LMC_LMSTUDIO_URL` (не `LMC_STAGE1_URL`).
 
 Тести (`tests/test_l2b_stage1.py`, `tests/test_l2b_stage2_lora.py`) мокають
 `chat_completions` відповідного шару. E2E-runner на реальному документі —

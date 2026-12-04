@@ -36,7 +36,7 @@ def test_unknown_image_ocr_fails_at_startup():
     p = _import_api("stub", image_ocr="nonе")   # кирилична «е» — типова описка
     assert p.returncode != 0
     assert "LMC_IMAGE_OCR=" in p.stderr
-    assert "порожньо, ocrlab, nuextract, local, ppocr, none" in p.stderr
+    assert "порожньо, ocrlab, nuextract, local, ppocr, medgemma2, none" in p.stderr
 
 
 def test_image_ocr_none_starts():

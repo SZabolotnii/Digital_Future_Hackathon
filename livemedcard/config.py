@@ -97,7 +97,12 @@ OCR_MODEL = os.getenv("LMC_OCR_MODEL", "medgemma-1.5-4b-it")
 EXTRACTOR = os.getenv("LMC_EXTRACTOR", "stub")
 # Невідоме значення зупиняє старт (ADR-15): мовчазний перехід на stub у хмарі
 # маскував би помилку конфігурації під «працює, але не тим екстрактором».
-EXTRACTOR_CHOICES = ("stub", "two_stage", "two_stage_lora", "nuextract", "ocrlab")
+#   "medgemma2"      — MedGemma 2: витяг через tool calling з обов'язковою
+#                      дослівною цитатою; кожен факт перевіряється по оригіналу
+#                      і отримує `source_span` (docs/medgemma2-integration.md).
+EXTRACTOR_CHOICES = (
+    "stub", "two_stage", "two_stage_lora", "nuextract", "ocrlab", "medgemma2",
+)
 if EXTRACTOR not in EXTRACTOR_CHOICES:
     raise ValueError(
         f"LMC_EXTRACTOR={EXTRACTOR!r} невідомий; допустимі значення: "
@@ -113,7 +118,7 @@ if EXTRACTOR not in EXTRACTOR_CHOICES:
 #   "none" — розпізнавання фото вимкнено (хмарне демо без OCR, FR-CNT-005).
 IMAGE_OCR = os.getenv("LMC_IMAGE_OCR", "")
 # Як і з EXTRACTOR, невідоме значення зупиняє старт (ADR-15).
-IMAGE_OCR_CHOICES = ("", "ocrlab", "nuextract", "local", "ppocr", "none")
+IMAGE_OCR_CHOICES = ("", "ocrlab", "nuextract", "local", "ppocr", "medgemma2", "none")
 if IMAGE_OCR not in IMAGE_OCR_CHOICES:
     raise ValueError(
         f"LMC_IMAGE_OCR={IMAGE_OCR!r} невідомий; допустимі значення: "
@@ -154,4 +159,41 @@ SEMANTIC_RETRIEVAL = os.getenv("LMC_SEMANTIC_RETRIEVAL", "").lower() in (
     "1", "true", "yes", "on",
 )
 EMBED_MODEL = os.getenv("LMC_EMBED_MODEL", "nomic-embed-text")
+
+# ── MedGemma 2 (Gemma 4) ──────────────────────────────────────────────────────
+# Gemma 4 вміє режим міркувань (`<|think|>`), і шаблон чату вмикає його за
+# прапорцем. Для витягу міркування — це текст, у якому теж трапляється «{», тож
+# парсер JSON може взяти перший об'єкт із міркувань. Вимикаємо явно на кожному
+# запиті (`chat_template_kwargs.enable_thinking=false`); шаблони, що прапорця не
+# знають, його ігнорують. `LMC_DISABLE_THINKING=0` повертає поведінку сервера.
+DISABLE_THINKING = os.getenv("LMC_DISABLE_THINKING", "1").lower() not in (
+    "0", "false", "no", "off",
+)
+
+# Екстрактор `medgemma2` (і `/ingest/image` з `LMC_IMAGE_OCR=medgemma2`): один
+# OpenAI-сумісний сервер (LM Studio / llama-server з mmproj) — і OCR, і витяг.
+MEDGEMMA2_URL = os.getenv("LMC_MEDGEMMA2_URL", LMSTUDIO_URL)
+MEDGEMMA2_MODEL = os.getenv("LMC_MEDGEMMA2_MODEL", "medgemma-2-e4b-it")
+
+# Друга спроба перед викликом людини (FPA, `l3_router.should_reinvoke`).
+# Порожньо → без другої спроби (дефолт). `medgemma2` → той самий витяг з
+# перевіркою цитат, але іншою (типово більшою) моделлю — 26B MoE, у якої
+# активних параметрів ~3.8B, тож затримка близька до 4B.
+FALLBACK_EXTRACTOR = os.getenv("LMC_FALLBACK_EXTRACTOR", "")
+FALLBACK_EXTRACTOR_CHOICES = ("", "medgemma2")
+if FALLBACK_EXTRACTOR not in FALLBACK_EXTRACTOR_CHOICES:
+    raise ValueError(
+        f"LMC_FALLBACK_EXTRACTOR={FALLBACK_EXTRACTOR!r} невідомий; допустимі: "
+        "порожньо, " + ", ".join(FALLBACK_EXTRACTOR_CHOICES[1:])
+    )
+FALLBACK_URL = os.getenv("LMC_FALLBACK_URL", MEDGEMMA2_URL)
+FALLBACK_MODEL = os.getenv("LMC_FALLBACK_MODEL", "medgemma-2-26b-a4b-it")
+
+# Агентний Q&A (пілот, фаза 4): модель викликає лише детерміновані інструменти
+# над карткою і відповідає твердженнями з посиланнями; твердження без посилання
+# або з числом, якого нема в цитованому, відкидаються. Вимкнено за
+# замовчуванням: CPR детермінованого Q&A ≈ 1 (docs/cpr.md §3).
+QA_AGENT = os.getenv("LMC_QA_AGENT", "").lower() in ("1", "true", "yes", "on")
+QA_AGENT_URL = os.getenv("LMC_QA_AGENT_URL", MEDGEMMA2_URL)
+QA_AGENT_MODEL = os.getenv("LMC_QA_AGENT_MODEL", MEDGEMMA2_MODEL)
 

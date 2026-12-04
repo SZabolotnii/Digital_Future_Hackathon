@@ -1,0 +1,359 @@
+{
+  "agent": "qa_agent@medgemma-2-26b-a4b-it",
+  "prompt_id": "e79196e0",
+  "summary": {
+    "n_questions": 12,
+    "unsupported_claims_shown": 0,
+    "dropped_rate": 0.0,
+    "fallback_rate": 0.0,
+    "answer_hit_rate": 1.0,
+    "claims_kept": 20,
+    "claims_dropped": 0,
+    "mean_latency_s": 8.4
+  },
+  "questions": [
+    {
+      "id": "en-creat-latest",
+      "question": "What is the latest creatinine value?",
+      "kept_claims": [
+        {
+          "text": "The latest creatinine value is 135.0 µmol/L, recorded on 2024-10-15.",
+          "refs": [
+            "fact:obs-4c393481052c"
+          ]
+        }
+      ],
+      "dropped_claims": [],
+      "fallback": false,
+      "fallback_reason": "",
+      "answer": "The latest creatinine value is 135.0 µmol/L, recorded on 2024-10-15.",
+      "expect": [
+        "135"
+      ],
+      "answer_hit": true,
+      "unsupported_shown": 0,
+      "rounds": 2,
+      "tool_calls": 2,
+      "latency_s": 10.83
+    },
+    {
+      "id": "en-creat-trend",
+      "question": "How has creatinine changed over time?",
+      "kept_claims": [
+        {
+          "text": "On 2023-05-01, the creatinine level was 88.0 µmol/L.",
+          "refs": [
+            "fact:obs-fe61951480f6"
+          ]
+        },
+        {
+          "text": "On 2023-11-03, the creatinine level was 104.0 µmol/L.",
+          "refs": [
+            "fact:obs-8b1710e1ea11"
+          ]
+        },
+        {
+          "text": "On 2024-04-09, the creatinine level was 121.0 µmol/L.",
+          "refs": [
+            "fact:obs-03c9cbc5037d"
+          ]
+        },
+        {
+          "text": "On 2024-10-15, the creatinine level was 135.0 µmol/L.",
+          "refs": [
+            "fact:obs-4c393481052c"
+          ]
+        }
+      ],
+      "dropped_claims": [],
+      "fallback": false,
+      "fallback_reason": "",
+      "answer": "On 2023-05-01, the creatinine level was 88.0 µmol/L.\nOn 2023-11-03, the creatinine level was 104.0 µmol/L.\nOn 2024-04-09, the creatinine level was 121.0 µmol/L.\nOn 2024-10-15, the creatinine level was 135.0 µmol/L.",
+      "expect": [
+        "88",
+        "135"
+      ],
+      "answer_hit": true,
+      "unsupported_shown": 0,
+      "rounds": 2,
+      "tool_calls": 2,
+      "latency_s": 14.34
+    },
+    {
+      "id": "en-potassium",
+      "question": "What was the most recent potassium level?",
+      "kept_claims": [
+        {
+          "text": "The most recent potassium level was 5.1 mmol/L on 2024-10-15.",
+          "refs": [
+            "fact:obs-098698b3212b"
+          ]
+        }
+      ],
+      "dropped_claims": [],
+      "fallback": false,
+      "fallback_reason": "",
+      "answer": "The most recent potassium level was 5.1 mmol/L on 2024-10-15.",
+      "expect": [
+        "5.1"
+      ],
+      "answer_hit": true,
+      "unsupported_shown": 0,
+      "rounds": 2,
+      "tool_calls": 2,
+      "latency_s": 7.45
+    },
+    {
+      "id": "en-hba1c",
+      "question": "What is the latest HbA1c?",
+      "kept_claims": [
+        {
+          "text": "The latest HbA1c measurement is 7.6 % recorded on 2024-10-15.",
+          "refs": [
+            "fact:obs-1feb9fa2f4f8"
+          ]
+        }
+      ],
+      "dropped_claims": [],
+      "fallback": false,
+      "fallback_reason": "",
+      "answer": "The latest HbA1c measurement is 7.6 % recorded on 2024-10-15.",
+      "expect": [
+        "7.6"
+      ],
+      "answer_hit": true,
+      "unsupported_shown": 0,
+      "rounds": 2,
+      "tool_calls": 2,
+      "latency_s": 6.61
+    },
+    {
+      "id": "en-meds",
+      "question": "Which medications is the patient taking?",
+      "kept_claims": [
+        {
+          "text": "The patient is taking Warfarin at a dose of 5.0 mg per day.",
+          "refs": [
+            "med:med-bd0e0549e4c5"
+          ]
+        },
+        {
+          "text": "The patient is taking Aspirin at a dose of 100.0 mg per day.",
+          "refs": [
+            "med:med-5b8c98da4331"
+          ]
+        },
+        {
+          "text": "The patient is taking Metformin at a dose of 3000.0 mg per day.",
+          "refs": [
+            "med:med-40834f287ce9"
+          ]
+        }
+      ],
+      "dropped_claims": [],
+      "fallback": false,
+      "fallback_reason": "",
+      "answer": "The patient is taking Warfarin at a dose of 5.0 mg per day.\nThe patient is taking Aspirin at a dose of 100.0 mg per day.\nThe patient is taking Metformin at a dose of 3000.0 mg per day.",
+      "expect": [
+        "warfarin",
+        "aspirin",
+        "metformin"
+      ],
+      "answer_hit": true,
+      "unsupported_shown": 0,
+      "rounds": 2,
+      "tool_calls": 2,
+      "latency_s": 5.65
+    },
+    {
+      "id": "en-interaction",
+      "question": "Are there any dangerous drug interactions?",
+      "kept_claims": [
+        {
+          "text": "Warfarin and Aspirin have an additive antithrombotic effect, which increases the risk of bleeding.",
+          "refs": [
+            "signal:interaction:11289|1191"
+          ]
+        }
+      ],
+      "dropped_claims": [],
+      "fallback": false,
+      "fallback_reason": "",
+      "answer": "Warfarin and Aspirin have an additive antithrombotic effect, which increases the risk of bleeding.",
+      "expect": [
+        "warfarin",
+        "aspirin"
+      ],
+      "answer_hit": true,
+      "unsupported_shown": 0,
+      "rounds": 2,
+      "tool_calls": 3,
+      "latency_s": 7.44
+    },
+    {
+      "id": "en-metformin-dose",
+      "question": "What is the metformin daily dose and is it a problem?",
+      "kept_claims": [
+        {
+          "text": "The daily dose of Metformin is 3000.0 mg per day.",
+          "refs": [
+            "med:med-40834f287ce9"
+          ]
+        },
+        {
+          "text": "The daily dose of 3000 mg exceeds the daily limit of 2550 mg.",
+          "refs": [
+            "signal:dose_limit:6809"
+          ]
+        }
+      ],
+      "dropped_claims": [],
+      "fallback": false,
+      "fallback_reason": "",
+      "answer": "The daily dose of Metformin is 3000.0 mg per day.\nThe daily dose of 3000 mg exceeds the daily limit of 2550 mg.",
+      "expect": [
+        "3000"
+      ],
+      "answer_hit": true,
+      "unsupported_shown": 0,
+      "rounds": 2,
+      "tool_calls": 3,
+      "latency_s": 7.96
+    },
+    {
+      "id": "uk-creat-latest",
+      "question": "Який останній показник креатиніну?",
+      "kept_claims": [
+        {
+          "text": "Останній показник креатиніну становить 135.0 µmol/L від 2024-10-15.",
+          "refs": [
+            "fact:obs-86313c681ad1"
+          ]
+        }
+      ],
+      "dropped_claims": [],
+      "fallback": false,
+      "fallback_reason": "",
+      "answer": "Останній показник креатиніну становить 135.0 µmol/L від 2024-10-15.",
+      "expect": [
+        "135"
+      ],
+      "answer_hit": true,
+      "unsupported_shown": 0,
+      "rounds": 2,
+      "tool_calls": 2,
+      "latency_s": 8.16
+    },
+    {
+      "id": "uk-potassium",
+      "question": "Який останній рівень калію?",
+      "kept_claims": [
+        {
+          "text": "Останній рівень калію становить 5.1 ммоль/л (дата: 2024-10-15).",
+          "refs": [
+            "fact:obs-74a31e473443"
+          ]
+        }
+      ],
+      "dropped_claims": [],
+      "fallback": false,
+      "fallback_reason": "",
+      "answer": "Останній рівень калію становить 5.1 ммоль/л (дата: 2024-10-15).",
+      "expect": [
+        "5.1"
+      ],
+      "answer_hit": true,
+      "unsupported_shown": 0,
+      "rounds": 2,
+      "tool_calls": 2,
+      "latency_s": 6.64
+    },
+    {
+      "id": "uk-hba1c",
+      "question": "Яке останнє значення глікованого гемоглобіну?",
+      "kept_claims": [
+        {
+          "text": "Останнє значення глікованого гемоглобіну становить 7.6 % від 2024-10-15.",
+          "refs": [
+            "fact:obs-94a6d01f8d1d"
+          ]
+        }
+      ],
+      "dropped_claims": [],
+      "fallback": false,
+      "fallback_reason": "",
+      "answer": "Останнє значення глікованого гемоглобіну становить 7.6 % від 2024-10-15.",
+      "expect": [
+        "7.6"
+      ],
+      "answer_hit": true,
+      "unsupported_shown": 0,
+      "rounds": 2,
+      "tool_calls": 2,
+      "latency_s": 6.22
+    },
+    {
+      "id": "uk-meds",
+      "question": "Які ліки призначено пацієнтці?",
+      "kept_claims": [
+        {
+          "text": "Пацієнтці призначено Варфарин у дозі 5.0 мг на день.",
+          "refs": [
+            "med:med-b6dd33c1250b"
+          ]
+        },
+        {
+          "text": "Пацієнтці призначено Аспірин у дозі 100.0 мг на день.",
+          "refs": [
+            "med:med-81a994d13c30"
+          ]
+        },
+        {
+          "text": "Пацієнтці призначено Метформін у дозі 3000.0 мг на день.",
+          "refs": [
+            "med:med-1a64da8bf138"
+          ]
+        }
+      ],
+      "dropped_claims": [],
+      "fallback": false,
+      "fallback_reason": "",
+      "answer": "Пацієнтці призначено Варфарин у дозі 5.0 мг на день.\nПацієнтці призначено Аспірин у дозі 100.0 мг на день.\nПацієнтці призначено Метформін у дозі 3000.0 мг на день.",
+      "expect": [
+        "варфарин",
+        "аспірин",
+        "метформін"
+      ],
+      "answer_hit": true,
+      "unsupported_shown": 0,
+      "rounds": 2,
+      "tool_calls": 2,
+      "latency_s": 10.52
+    },
+    {
+      "id": "uk-interaction",
+      "question": "Чи є небезпечні взаємодії між препаратами?",
+      "kept_claims": [
+        {
+          "text": "Існує значна взаємодія між Варфарином та Аспірином, що призводить до сумації антитромботичного ефекту та підвищеного ризику кровотечі.",
+          "refs": [
+            "signal:interaction:11289|1191"
+          ]
+        }
+      ],
+      "dropped_claims": [],
+      "fallback": false,
+      "fallback_reason": "",
+      "answer": "Існує значна взаємодія між Варфарином та Аспірином, що призводить до сумації антитромботичного ефекту та підвищеного ризику кровотечі.",
+      "expect": [
+        "варфарин",
+        "аспірин"
+      ],
+      "answer_hit": true,
+      "unsupported_shown": 0,
+      "rounds": 2,
+      "tool_calls": 3,
+      "latency_s": 9.02
+    }
+  ]
+}

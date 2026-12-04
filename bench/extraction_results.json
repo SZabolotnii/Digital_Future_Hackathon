@@ -1,7 +1,9 @@
 {
   "extractor": "stub",
   "gold_version": "1.0.0",
-  "measured_at": "2026-07-28",
+  "measured_at": "2026-12-03",
+  "agent": "StubExtractor",
+  "prompt_id": null,
   "summary": {
     "facts": {
       "tp": 37,
@@ -70,7 +72,13 @@
         "precision": null,
         "recall": null,
         "f1": null
-      }
+      },
+      "latency_ms": 1.1,
+      "confidence": 0.739,
+      "attempts": 1,
+      "facts_with_span": 2,
+      "facts_total": 2,
+      "rejected_claims": []
     },
     {
       "id": "g-uk-02",
@@ -92,7 +100,13 @@
         "precision": null,
         "recall": null,
         "f1": null
-      }
+      },
+      "latency_ms": 0.1,
+      "confidence": 0.0,
+      "attempts": 1,
+      "facts_with_span": 0,
+      "facts_total": 0,
+      "rejected_claims": []
     },
     {
       "id": "g-uk-03",
@@ -114,7 +128,13 @@
         "precision": null,
         "recall": null,
         "f1": null
-      }
+      },
+      "latency_ms": 0.1,
+      "confidence": 0.0,
+      "attempts": 1,
+      "facts_with_span": 0,
+      "facts_total": 0,
+      "rejected_claims": []
     },
     {
       "id": "g-uk-04",
@@ -136,7 +156,13 @@
         "precision": null,
         "recall": null,
         "f1": null
-      }
+      },
+      "latency_ms": 0.1,
+      "confidence": 0.739,
+      "attempts": 1,
+      "facts_with_span": 2,
+      "facts_total": 2,
+      "rejected_claims": []
     },
     {
       "id": "g-uk-05",
@@ -158,7 +184,13 @@
         "precision": null,
         "recall": null,
         "f1": null
-      }
+      },
+      "latency_ms": 0.1,
+      "confidence": 0.739,
+      "attempts": 1,
+      "facts_with_span": 1,
+      "facts_total": 1,
+      "rejected_claims": []
     },
     {
       "id": "g-uk-06",
@@ -180,7 +212,13 @@
         "precision": null,
         "recall": null,
         "f1": null
-      }
+      },
+      "latency_ms": 0.1,
+      "confidence": 0.739,
+      "attempts": 1,
+      "facts_with_span": 1,
+      "facts_total": 1,
+      "rejected_claims": []
     },
     {
       "id": "g-uk-07",
@@ -202,7 +240,13 @@
         "precision": null,
         "recall": null,
         "f1": null
-      }
+      },
+      "latency_ms": 0.1,
+      "confidence": 0.0,
+      "attempts": 1,
+      "facts_with_span": 0,
+      "facts_total": 0,
+      "rejected_claims": []
     },
     {
       "id": "g-uk-08",
@@ -224,7 +268,13 @@
         "precision": null,
         "recall": null,
         "f1": null
-      }
+      },
+      "latency_ms": 0.1,
+      "confidence": 0.739,
+      "attempts": 1,
+      "facts_with_span": 2,
+      "facts_total": 2,
+      "rejected_claims": []
     },
     {
       "id": "g-uk-09",
@@ -246,7 +296,13 @@
         "precision": null,
         "recall": null,
         "f1": null
-      }
+      },
+      "latency_ms": 0.1,
+      "confidence": 0.739,
+      "attempts": 1,
+      "facts_with_span": 2,
+      "facts_total": 2,
+      "rejected_claims": []
     },
     {
       "id": "g-uk-10",
@@ -268,7 +324,13 @@
         "precision": 1.0,
         "recall": 1.0,
         "f1": 1.0
-      }
+      },
+      "latency_ms": 0.1,
+      "confidence": 0.739,
+      "attempts": 1,
+      "facts_with_span": 1,
+      "facts_total": 1,
+      "rejected_claims": []
     },
     {
       "id": "g-uk-11",
@@ -290,7 +352,13 @@
         "precision": 0.0,
         "recall": 0.0,
         "f1": 0.0
-      }
+      },
+      "latency_ms": 0.1,
+      "confidence": 0.739,
+      "attempts": 1,
+      "facts_with_span": 1,
+      "facts_total": 1,
+      "rejected_claims": []
     },
     {
       "id": "g-uk-12",
@@ -312,7 +380,13 @@
         "precision": 1.0,
         "recall": 1.0,
         "f1": 1.0
-      }
+      },
+      "latency_ms": 0.1,
+      "confidence": 0.739,
+      "attempts": 1,
+      "facts_with_span": 1,
+      "facts_total": 1,
+      "rejected_claims": []
     },
     {
       "id": "g-uk-13",
@@ -334,7 +408,13 @@
         "precision": 1.0,
         "recall": 1.0,
         "f1": 1.0
-      }
+      },
+      "latency_ms": 0.1,
+      "confidence": 0.739,
+      "attempts": 1,
+      "facts_with_span": 2,
+      "facts_total": 2,
+      "rejected_claims": []
     },
     {
       "id": "g-uk-14",
@@ -356,7 +436,13 @@
         "precision": 1.0,
         "recall": 1.0,
         "f1": 1.0
-      }
+      },
+      "latency_ms": 0.1,
+      "confidence": 0.739,
+      "attempts": 1,
+      "facts_with_span": 1,
+      "facts_total": 1,
+      "rejected_claims": []
     },
     {
       "id": "g-uk-15",
@@ -378,7 +464,13 @@
         "precision": null,
         "recall": null,
         "f1": null
-      }
+      },
+      "latency_ms": 0.1,
+      "confidence": 0.0,
+      "attempts": 1,
+      "facts_with_span": 0,
+      "facts_total": 0,
+      "rejected_claims": []
     },
     {
       "id": "g-uk-16",
@@ -400,7 +492,13 @@
         "precision": null,
         "recall": null,
         "f1": null
-      }
+      },
+      "latency_ms": 0.1,
+      "confidence": 0.739,
+      "attempts": 1,
+      "facts_with_span": 1,
+      "facts_total": 1,
+      "rejected_claims": []
     },
     {
       "id": "g-uk-17",
@@ -422,7 +520,13 @@
         "precision": null,
         "recall": null,
         "f1": null
-      }
+      },
+      "latency_ms": 0.1,
+      "confidence": 0.739,
+      "attempts": 1,
+      "facts_with_span": 1,
+      "facts_total": 1,
+      "rejected_claims": []
     },
     {
       "id": "g-uk-18",
@@ -444,7 +548,13 @@
         "precision": null,
         "recall": null,
         "f1": null
-      }
+      },
+      "latency_ms": 0.1,
+      "confidence": 0.739,
+      "attempts": 1,
+      "facts_with_span": 1,
+      "facts_total": 1,
+      "rejected_claims": []
     },
     {
       "id": "g-uk-19",
@@ -466,7 +576,13 @@
         "precision": null,
         "recall": null,
         "f1": null
-      }
+      },
+      "latency_ms": 0.1,
+      "confidence": 0.739,
+      "attempts": 1,
+      "facts_with_span": 1,
+      "facts_total": 1,
+      "rejected_claims": []
     },
     {
       "id": "g-uk-20",
@@ -488,7 +604,13 @@
         "precision": 1.0,
         "recall": 1.0,
         "f1": 1.0
-      }
+      },
+      "latency_ms": 0.2,
+      "confidence": 0.739,
+      "attempts": 1,
+      "facts_with_span": 7,
+      "facts_total": 7,
+      "rejected_claims": []
     },
     {
       "id": "g-en-01",
@@ -510,7 +632,13 @@
         "precision": null,
         "recall": null,
         "f1": null
-      }
+      },
+      "latency_ms": 0.1,
+      "confidence": 0.739,
+      "attempts": 1,
+      "facts_with_span": 2,
+      "facts_total": 2,
+      "rejected_claims": []
     },
     {
       "id": "g-en-02",
@@ -532,7 +660,13 @@
         "precision": null,
         "recall": null,
         "f1": null
-      }
+      },
+      "latency_ms": 0.1,
+      "confidence": 0.0,
+      "attempts": 1,
+      "facts_with_span": 0,
+      "facts_total": 0,
+      "rejected_claims": []
     },
     {
       "id": "g-en-03",
@@ -554,7 +688,13 @@
         "precision": null,
         "recall": null,
         "f1": null
-      }
+      },
+      "latency_ms": 0.1,
+      "confidence": 0.0,
+      "attempts": 1,
+      "facts_with_span": 0,
+      "facts_total": 0,
+      "rejected_claims": []
     },
     {
       "id": "g-en-04",
@@ -576,7 +716,13 @@
         "precision": null,
         "recall": null,
         "f1": null
-      }
+      },
+      "latency_ms": 0.1,
+      "confidence": 0.739,
+      "attempts": 1,
+      "facts_with_span": 2,
+      "facts_total": 2,
+      "rejected_claims": []
     },
     {
       "id": "g-en-05",
@@ -598,7 +744,13 @@
         "precision": null,
         "recall": null,
         "f1": null
-      }
+      },
+      "latency_ms": 0.1,
+      "confidence": 0.739,
+      "attempts": 1,
+      "facts_with_span": 1,
+      "facts_total": 1,
+      "rejected_claims": []
     },
     {
       "id": "g-en-06",
@@ -620,7 +772,13 @@
         "precision": null,
         "recall": null,
         "f1": null
-      }
+      },
+      "latency_ms": 0.1,
+      "confidence": 0.739,
+      "attempts": 1,
+      "facts_with_span": 1,
+      "facts_total": 1,
+      "rejected_claims": []
     },
     {
       "id": "g-en-07",
@@ -642,7 +800,13 @@
         "precision": null,
         "recall": null,
         "f1": null
-      }
+      },
+      "latency_ms": 0.1,
+      "confidence": 0.739,
+      "attempts": 1,
+      "facts_with_span": 1,
+      "facts_total": 1,
+      "rejected_claims": []
     },
     {
       "id": "g-en-08",
@@ -664,7 +828,13 @@
         "precision": null,
         "recall": null,
         "f1": null
-      }
+      },
+      "latency_ms": 0.1,
+      "confidence": 0.739,
+      "attempts": 1,
+      "facts_with_span": 2,
+      "facts_total": 2,
+      "rejected_claims": []
     },
     {
       "id": "g-en-09",
@@ -686,7 +856,13 @@
         "precision": null,
         "recall": null,
         "f1": null
-      }
+      },
+      "latency_ms": 0.1,
+      "confidence": 0.739,
+      "attempts": 1,
+      "facts_with_span": 2,
+      "facts_total": 2,
+      "rejected_claims": []
     },
     {
       "id": "g-en-10",
@@ -708,7 +884,13 @@
         "precision": 1.0,
         "recall": 1.0,
         "f1": 1.0
-      }
+      },
+      "latency_ms": 0.1,
+      "confidence": 0.739,
+      "attempts": 1,
+      "facts_with_span": 1,
+      "facts_total": 1,
+      "rejected_claims": []
     },
     {
       "id": "g-en-11",
@@ -730,7 +912,13 @@
         "precision": 0.0,
         "recall": 0.0,
         "f1": 0.0
-      }
+      },
+      "latency_ms": 0.1,
+      "confidence": 0.739,
+      "attempts": 1,
+      "facts_with_span": 1,
+      "facts_total": 1,
+      "rejected_claims": []
     },
     {
       "id": "g-en-12",
@@ -752,7 +940,13 @@
         "precision": 1.0,
         "recall": 1.0,
         "f1": 1.0
-      }
+      },
+      "latency_ms": 0.1,
+      "confidence": 0.739,
+      "attempts": 1,
+      "facts_with_span": 1,
+      "facts_total": 1,
+      "rejected_claims": []
     },
     {
       "id": "g-en-13",
@@ -774,7 +968,13 @@
         "precision": 1.0,
         "recall": 1.0,
         "f1": 1.0
-      }
+      },
+      "latency_ms": 0.1,
+      "confidence": 0.739,
+      "attempts": 1,
+      "facts_with_span": 2,
+      "facts_total": 2,
+      "rejected_claims": []
     },
     {
       "id": "g-en-14",
@@ -796,7 +996,13 @@
         "precision": 1.0,
         "recall": 1.0,
         "f1": 1.0
-      }
+      },
+      "latency_ms": 0.1,
+      "confidence": 0.739,
+      "attempts": 1,
+      "facts_with_span": 1,
+      "facts_total": 1,
+      "rejected_claims": []
     },
     {
       "id": "g-en-15",
@@ -818,7 +1024,13 @@
         "precision": null,
         "recall": null,
         "f1": null
-      }
+      },
+      "latency_ms": 0.1,
+      "confidence": 0.0,
+      "attempts": 1,
+      "facts_with_span": 0,
+      "facts_total": 0,
+      "rejected_claims": []
     },
     {
       "id": "g-en-16",
@@ -840,7 +1052,13 @@
         "precision": null,
         "recall": null,
         "f1": null
-      }
+      },
+      "latency_ms": 0.1,
+      "confidence": 0.739,
+      "attempts": 1,
+      "facts_with_span": 1,
+      "facts_total": 1,
+      "rejected_claims": []
     },
     {
       "id": "g-en-17",
@@ -862,7 +1080,13 @@
         "precision": null,
         "recall": null,
         "f1": null
-      }
+      },
+      "latency_ms": 0.1,
+      "confidence": 0.739,
+      "attempts": 1,
+      "facts_with_span": 1,
+      "facts_total": 1,
+      "rejected_claims": []
     },
     {
       "id": "g-en-18",
@@ -884,7 +1108,13 @@
         "precision": null,
         "recall": null,
         "f1": null
-      }
+      },
+      "latency_ms": 0.1,
+      "confidence": 0.739,
+      "attempts": 1,
+      "facts_with_span": 1,
+      "facts_total": 1,
+      "rejected_claims": []
     },
     {
       "id": "g-en-19",
@@ -906,7 +1136,13 @@
         "precision": null,
         "recall": null,
         "f1": null
-      }
+      },
+      "latency_ms": 0.1,
+      "confidence": 0.739,
+      "attempts": 1,
+      "facts_with_span": 1,
+      "facts_total": 1,
+      "rejected_claims": []
     },
     {
       "id": "g-en-20",
@@ -928,7 +1164,13 @@
         "precision": 1.0,
         "recall": 1.0,
         "f1": 1.0
-      }
+      },
+      "latency_ms": 0.2,
+      "confidence": 0.739,
+      "attempts": 1,
+      "facts_with_span": 8,
+      "facts_total": 8,
+      "rejected_claims": []
     }
   ],
   "misses": [
@@ -1001,5 +1243,12 @@
         "('6809', None)"
       ]
     }
-  ]
+  ],
+  "latency_ms": {
+    "mean": 0.1,
+    "p50": 0.1,
+    "max": 1.1
+  },
+  "span_coverage": 1.0,
+  "claim_rejection_rate": 0.0
 }

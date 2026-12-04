@@ -28,7 +28,7 @@ from ..fhir import (
     Reference,
     Sys,
 )
-from ..llm_client import chat_completions
+from ..llm_client import chat_completions, strip_reasoning
 from ..versioning import fingerprint
 
 # ── keyword → LOINC міст (часті лаби readmission-домену) ──────────────────────
@@ -126,7 +126,7 @@ def build_stage2_system_prompt() -> str:
 
 def _extract_json_array(text: str) -> list[dict]:
     """Витягти JSON-масив фактів із відповіді моделі (стрип thought-токенів)."""
-    s = _THOUGHT_TOKEN_RE.sub("", text).strip()
+    s = strip_reasoning(text)
     if "```json" in s:
         s = s.split("```json", 1)[1].split("```", 1)[0].strip()
     elif "```" in s:

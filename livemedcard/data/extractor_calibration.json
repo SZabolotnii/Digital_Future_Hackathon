@@ -1,13 +1,33 @@
 {
-  "_note": "Виміряна впевненість витягу. Береться нижня межа Вілсона для recall, а не точкова оцінка: недооцінювати себе безпечно. Оновлювати через bench/run_extraction_bench.py --write-calibration.",
-  "gold_version": "1.0.0",
-  "measured_at": "2026-07-27",
+  "_note": "Виміряна впевненість витягу. Береться нижня межа Вілсона для recall, а не точкова оцінка: недооцінювати себе безпечно. Ключ — ідентичність агента (модель + квантизація); запис чинний лише при тому самому prompt_id. Оновлювати через bench/run_extraction_bench.py --write-calibration.",
+  "gold_version": "holdout-1.0",
+  "measured_at": "2026-12-04",
   "extractors": {
     "StubExtractor": {
       "recall": 0.85,
       "precision": 0.962,
       "n": 60,
-      "wilson_low": 0.739
+      "wilson_low": 0.739,
+      "gold_version": "1.0.0",
+      "measured_at": "2026-07-27"
+    },
+    "medgemma2@medgemma-2-e4b-it#Q4_K_M": {
+      "recall": 1.0,
+      "precision": 1.0,
+      "n": 25,
+      "wilson_low": 0.867,
+      "prompt_id": "5e8b6f85",
+      "gold_version": "holdout-1.0",
+      "measured_at": "2026-12-04"
+    },
+    "medgemma2@medgemma-2-26b-a4b-it#Q4_K_M": {
+      "recall": 1.0,
+      "precision": 1.0,
+      "n": 25,
+      "wilson_low": 0.867,
+      "prompt_id": "5e8b6f85",
+      "gold_version": "holdout-1.0",
+      "measured_at": "2026-12-04"
     }
   }
 }

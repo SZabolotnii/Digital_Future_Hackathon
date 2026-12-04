@@ -1,0 +1,233 @@
+{
+  "ocr_model": "medgemma-2-e4b-it",
+  "extractor": "medgemma2",
+  "agent": "medgemma2@medgemma-2-e4b-it#Q4_K_M",
+  "degrade": true,
+  "measured_at": "2026-12-04",
+  "gold_version": "holdout-1.0",
+  "summary": {
+    "tp": 25,
+    "fp": 1,
+    "fn": 0,
+    "precision": 0.962,
+    "recall": 1.0,
+    "f1": 0.98,
+    "wilson_recall_low": 0.867
+  },
+  "by_lang": {
+    "uk": {
+      "tp": 15,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "en": {
+      "tp": 10,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.909,
+      "recall": 1.0,
+      "f1": 0.952
+    }
+  },
+  "transcription_coverage": "22/25",
+  "mean_total_s": 28.1,
+  "documents": [
+    {
+      "id": "h-uk-01",
+      "lang": "uk",
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "ocr_s": 35.9,
+      "total_s": 48.8,
+      "missed": [],
+      "spurious": [],
+      "transcript": "Показаник: Результат Од. Норма\nКреатинін: 142 мкмоль/л 53-97\nКалій: 5,6 ммоль/л 3.5-5.1\nНатрій: 138 ммоль/л 136-145"
+    },
+    {
+      "id": "h-uk-02",
+      "lang": "uk",
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "ocr_s": 34.5,
+      "total_s": 48.3,
+      "missed": [],
+      "spurious": [],
+      "transcript": "Дата забору: 12.05.2024\nГлюкоза крові натще — 6,8 ммоль/л\nHbA1c 6.9%"
+    },
+    {
+      "id": "h-uk-03",
+      "lang": "uk",
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "ocr_s": 10.4,
+      "total_s": 15.1,
+      "missed": [],
+      "spurious": [],
+      "transcript": "Креатинин: 101 мкмоль/л\nкалий: 4,9 ммоль/л"
+    },
+    {
+      "id": "h-uk-04",
+      "lang": "uk",
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "ocr_s": 11.9,
+      "total_s": 26.7,
+      "missed": [],
+      "spurious": [],
+      "transcript": "Рекомендовано: кордарон 200 мг 2 рази на добу, варфарин 2,5 мг ввечері."
+    },
+    {
+      "id": "h-uk-05",
+      "lang": "uk",
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "ocr_s": 19.8,
+      "total_s": 39.5,
+      "missed": [],
+      "spurious": [],
+      "transcript": "Натрій не досліджувався. Гемоглобін: 96 г/л (норма 120-140 г/л)."
+    },
+    {
+      "id": "h-uk-06",
+      "lang": "uk",
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "ocr_s": 16.3,
+      "total_s": 22.5,
+      "missed": [],
+      "spurious": [],
+      "transcript": "Огляд: систолічний тиск 148 мм рт. ст., пульс 78 уд/хв."
+    },
+    {
+      "id": "h-uk-07",
+      "lang": "uk",
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "ocr_s": 18.0,
+      "total_s": 30.7,
+      "missed": [],
+      "spurious": [],
+      "transcript": "Аспірин відмінено. Продовжує метформін 500 мг двічі на день."
+    },
+    {
+      "id": "h-uk-08",
+      "lang": "uk",
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "ocr_s": 29.1,
+      "total_s": 34.1,
+      "missed": [],
+      "spurious": [],
+      "transcript": "15.01.2024 креатинин: 110 мкмоль/л; 20.02.2024 креатинин: 126 мкмоль/л."
+    },
+    {
+      "id": "h-uk-09",
+      "lang": "uk",
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "ocr_s": 21.6,
+      "total_s": 26.0,
+      "missed": [],
+      "spurious": [],
+      "transcript": "Направления №4521, тел. 044 123 45 67. Глюкоза: 5,4 ммоль/л."
+    },
+    {
+      "id": "h-en-01",
+      "lang": "en",
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "ocr_s": 35.6,
+      "total_s": 44.7,
+      "missed": [],
+      "spurious": [],
+      "transcript": "Test | Result | Units | Ref\nSodium: 131 mmol/L (Ref range: 135-145)\nPotassium: 3.2 mmol/L (Ref range: 3.5-5.1)"
+    },
+    {
+      "id": "h-en-02",
+      "lang": "en",
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "ocr_s": 13.3,
+      "total_s": 21.9,
+      "missed": [],
+      "spurious": [],
+      "transcript": "HbA1c: 8.4 % (drawn 03/02/2024)\nFasting blood glucose: 9.1 mmol/L"
+    },
+    {
+      "id": "h-en-03",
+      "lang": "en",
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "ocr_s": 21.1,
+      "total_s": 26.0,
+      "missed": [],
+      "spurious": [],
+      "transcript": "Ibuprofen: 400 mg three times a day as needed\nLisinopril: 20 mg once daily"
+    },
+    {
+      "id": "h-en-04",
+      "lang": "en",
+      "tp": 1,
+      "fp": 1,
+      "fn": 0,
+      "ocr_s": 23.5,
+      "total_s": 29.1,
+      "missed": [],
+      "spurious": [
+        "('11289', None)"
+      ],
+      "transcript": "Warfarin was stopped. Started amiodarone 200 mg daily."
+    },
+    {
+      "id": "h-en-05",
+      "lang": "en",
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "ocr_s": 5.6,
+      "total_s": 10.1,
+      "missed": [],
+      "spurious": [],
+      "transcript": "Hemoglobin: 13.1 g/dL\nCreatinine: 1.4 mg/dL"
+    },
+    {
+      "id": "h-en-06",
+      "lang": "en",
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "ocr_s": 11.2,
+      "total_s": 17.3,
+      "missed": [],
+      "spurious": [],
+      "transcript": "Potassium: not available (hemolyzed sample)\nSystolic BP: 136 mmHg"
+    },
+    {
+      "id": "h-en-07",
+      "lang": "en",
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "ocr_s": 5.1,
+      "total_s": 9.2,
+      "missed": [],
+      "spurious": [],
+      "transcript": "Reference range for creatinine: 53-97 µmol/L."
+    }
+  ]
+}

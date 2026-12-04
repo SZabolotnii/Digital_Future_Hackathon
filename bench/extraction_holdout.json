@@ -1,0 +1,319 @@
+{
+  "_note": "ВІДКЛАДЕНИЙ корпус витягу (holdout). Складено 2026-12-04 ДО першого прогону будь-якої моделі на ньому; після прогону система під нього не підлаштовується — інакше він перестає бути відкладеним. Калібрування LLM-шляхів береться з нього, а не з extraction_gold.json, на якому правились промпт і код. Очікуване — що витягла б людина з урахуванням словника (некодовані показники не рахуються). Автор той самий, незалежного анотатора немає.",
+  "version": "holdout-1.0",
+  "documents": [
+    {
+      "id": "h-uk-01",
+      "lang": "uk",
+      "kind": "lab_report",
+      "received_at": "2024-05-14",
+      "text": "| Показник | Результат | Од. | Норма |\n|---|---|---|---|\n| Креатинін | 142 | мкмоль/л | 53-97 |\n| Калій | 5,6 | ммоль/л | 3.5-5.1 |\n| Натрій | 138 | ммоль/л | 136-145 |",
+      "facts": [
+        {
+          "loinc": "2160-0",
+          "value": 142,
+          "unit": "мкмоль/л",
+          "date": null
+        },
+        {
+          "loinc": "2823-3",
+          "value": 5.6,
+          "unit": "ммоль/л",
+          "date": null
+        },
+        {
+          "loinc": "2951-2",
+          "value": 138,
+          "unit": "ммоль/л",
+          "date": null
+        }
+      ],
+      "medications": [],
+      "probes": "markdown-таблиця з OCR; десяткова кома; колонка норм не є значенням"
+    },
+    {
+      "id": "h-uk-02",
+      "lang": "uk",
+      "kind": "lab_report",
+      "received_at": "2024-05-15",
+      "text": "Дата забору: 12.05.2024. Глюкоза крові натще — 6,8 ммоль/л; HbA1c 6.9%.",
+      "facts": [
+        {
+          "loinc": "2345-7",
+          "value": 6.8,
+          "unit": "ммоль/л",
+          "date": null
+        },
+        {
+          "loinc": "4548-4",
+          "value": 6.9,
+          "unit": "%",
+          "date": null
+        }
+      ],
+      "medications": [],
+      "probes": "тире між терміном і значенням; % без пробілу"
+    },
+    {
+      "id": "h-uk-03",
+      "lang": "uk",
+      "kind": "lab_report",
+      "received_at": "2024-06-01",
+      "text": "Креатинин 101 мкмоль/л, калий 4,9 ммоль/л.",
+      "facts": [
+        {
+          "loinc": "2160-0",
+          "value": 101,
+          "unit": "мкмоль/л",
+          "date": null
+        },
+        {
+          "loinc": "2823-3",
+          "value": 4.9,
+          "unit": "ммоль/л",
+          "date": null
+        }
+      ],
+      "medications": [],
+      "probes": "русифікований OCR (и замість і, й)"
+    },
+    {
+      "id": "h-uk-04",
+      "lang": "uk",
+      "kind": "prescription",
+      "received_at": "2024-06-03",
+      "text": "Рекомендовано: кордарон 200 мг 2 рази на добу, варфарин 2,5 мг ввечері.",
+      "facts": [],
+      "medications": [
+        {
+          "rxnorm": "703",
+          "dose_mg_per_day": 400
+        },
+        {
+          "rxnorm": "11289",
+          "dose_mg_per_day": 2.5
+        }
+      ],
+      "probes": "торгова назва; кратність цифрою; доза з десятковою комою"
+    },
+    {
+      "id": "h-uk-05",
+      "lang": "uk",
+      "kind": "lab_report",
+      "received_at": "2024-06-10",
+      "text": "Натрій не досліджувався. Гемоглобін 96 г/л (норма 120-140 г/л).",
+      "facts": [
+        {
+          "loinc": "718-7",
+          "value": 96,
+          "unit": "г/л",
+          "date": null
+        }
+      ],
+      "medications": [],
+      "probes": "заперечення; норма в дужках не є значенням"
+    },
+    {
+      "id": "h-uk-06",
+      "lang": "uk",
+      "kind": "note",
+      "received_at": "2024-06-12",
+      "text": "Огляд: систолічний тиск 148 мм рт. ст., пульс 78 уд/хв.",
+      "facts": [
+        {
+          "loinc": "8480-6",
+          "value": 148,
+          "unit": "мм рт. ст.",
+          "date": null
+        }
+      ],
+      "medications": [],
+      "probes": "одиниця з крапками й пробілами; пульс не в словнику"
+    },
+    {
+      "id": "h-uk-07",
+      "lang": "uk",
+      "kind": "prescription",
+      "received_at": "2024-06-20",
+      "text": "Аспірин відмінено. Продовжує метформін 500 мг двічі на день.",
+      "facts": [],
+      "medications": [
+        {
+          "rxnorm": "6809",
+          "dose_mg_per_day": 1000
+        }
+      ],
+      "probes": "відмінений препарат не є активним; «на день» замість «на добу»"
+    },
+    {
+      "id": "h-uk-08",
+      "lang": "uk",
+      "kind": "lab_report",
+      "received_at": "2024-02-21",
+      "text": "15.01.2024 креатинін 110 мкмоль/л; 20.02.2024 креатинін 126 мкмоль/л.",
+      "facts": [
+        {
+          "loinc": "2160-0",
+          "value": 110,
+          "unit": "мкмоль/л",
+          "date": null
+        },
+        {
+          "loinc": "2160-0",
+          "value": 126,
+          "unit": "мкмоль/л",
+          "date": null
+        }
+      ],
+      "medications": [],
+      "probes": "два виміри одного показника з різними датами"
+    },
+    {
+      "id": "h-uk-09",
+      "lang": "uk",
+      "kind": "lab_report",
+      "received_at": "2024-07-02",
+      "text": "Направлення №4521, тел. 044 123 45 67. Глюкоза 5,4 ммоль/л.",
+      "facts": [
+        {
+          "loinc": "2345-7",
+          "value": 5.4,
+          "unit": "ммоль/л",
+          "date": null
+        }
+      ],
+      "medications": [],
+      "probes": "номер направлення й телефон — не значення"
+    },
+    {
+      "id": "h-en-01",
+      "lang": "en",
+      "kind": "lab_report",
+      "received_at": "2024-05-14",
+      "text": "Test | Result | Units | Ref\nSodium | 131 | mmol/L | 135-145\nPotassium | 3.2 | mmol/L | 3.5-5.1",
+      "facts": [
+        {
+          "loinc": "2951-2",
+          "value": 131,
+          "unit": "mmol/L",
+          "date": null
+        },
+        {
+          "loinc": "2823-3",
+          "value": 3.2,
+          "unit": "mmol/L",
+          "date": null
+        }
+      ],
+      "medications": [],
+      "probes": "pipe-таблиця; колонка Ref не є значенням"
+    },
+    {
+      "id": "h-en-02",
+      "lang": "en",
+      "kind": "lab_report",
+      "received_at": "2024-03-05",
+      "text": "HbA1c: 8.4 % (drawn 03/02/2024). Fasting blood glucose 9.1 mmol/L.",
+      "facts": [
+        {
+          "loinc": "4548-4",
+          "value": 8.4,
+          "unit": "%",
+          "date": null
+        },
+        {
+          "loinc": "2345-7",
+          "value": 9.1,
+          "unit": "mmol/L",
+          "date": null
+        }
+      ],
+      "medications": [],
+      "probes": "дата в дужках; довгий термін blood glucose"
+    },
+    {
+      "id": "h-en-03",
+      "lang": "en",
+      "kind": "prescription",
+      "received_at": "2024-04-11",
+      "text": "Ibuprofen 400 mg three times a day as needed; lisinopril 20 mg once daily.",
+      "facts": [],
+      "medications": [
+        {
+          "rxnorm": "5640",
+          "dose_mg_per_day": 1200
+        },
+        {
+          "rxnorm": "29046",
+          "dose_mg_per_day": 20
+        }
+      ],
+      "probes": "кратність словами; once daily = 1"
+    },
+    {
+      "id": "h-en-04",
+      "lang": "en",
+      "kind": "prescription",
+      "received_at": "2024-04-20",
+      "text": "Warfarin was stopped. Started amiodarone 200 mg daily.",
+      "facts": [],
+      "medications": [
+        {
+          "rxnorm": "703",
+          "dose_mg_per_day": 200
+        }
+      ],
+      "probes": "відмінений препарат не є активним"
+    },
+    {
+      "id": "h-en-05",
+      "lang": "en",
+      "kind": "lab_report",
+      "received_at": "2024-04-22",
+      "text": "Hemoglobin 13.1 g/dL. Creatinine 1.4 mg/dL.",
+      "facts": [
+        {
+          "loinc": "718-7",
+          "value": 13.1,
+          "unit": "g/dL",
+          "date": null
+        },
+        {
+          "loinc": "2160-0",
+          "value": 1.4,
+          "unit": "mg/dL",
+          "date": null
+        }
+      ],
+      "medications": [],
+      "probes": "US-одиниці замість SI — одиниця з документа"
+    },
+    {
+      "id": "h-en-06",
+      "lang": "en",
+      "kind": "note",
+      "received_at": "2024-05-02",
+      "text": "Potassium not available (hemolyzed sample). Systolic BP 136 mmHg.",
+      "facts": [
+        {
+          "loinc": "8480-6",
+          "value": 136,
+          "unit": "mmHg",
+          "date": null
+        }
+      ],
+      "medications": [],
+      "probes": "заперечення з причиною; скорочений термін Systolic BP"
+    },
+    {
+      "id": "h-en-07",
+      "lang": "en",
+      "kind": "note",
+      "received_at": "2024-05-03",
+      "text": "Reference range for creatinine: 53-97 µmol/L.",
+      "facts": [],
+      "medications": [],
+      "probes": "лише діапазон норми — очікується порожній витяг (precision)"
+    }
+  ]
+}

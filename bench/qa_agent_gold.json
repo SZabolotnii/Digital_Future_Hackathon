@@ -1,0 +1,17 @@
+{
+  "_doc": "Gold для агентного Q&A: питання UA+EN над демо-карткою (data/sample_docs.json, дзеркальні набори uk/en). `expect` — рядки, що МУСЯТЬ бути у правильній відповіді (без урахування регістру, кома = крапка). Очікування взято з самих демо-документів, а не з відповіді моделі.",
+  "cases": [
+    {"id": "en-creat-latest", "lang": "en", "question": "What is the latest creatinine value?", "expect": ["135"]},
+    {"id": "en-creat-trend", "lang": "en", "question": "How has creatinine changed over time?", "expect": ["88", "135"]},
+    {"id": "en-potassium", "lang": "en", "question": "What was the most recent potassium level?", "expect": ["5.1"]},
+    {"id": "en-hba1c", "lang": "en", "question": "What is the latest HbA1c?", "expect": ["7.6"]},
+    {"id": "en-meds", "lang": "en", "question": "Which medications is the patient taking?", "expect": ["warfarin", "aspirin", "metformin"]},
+    {"id": "en-interaction", "lang": "en", "question": "Are there any dangerous drug interactions?", "expect": ["warfarin", "aspirin"]},
+    {"id": "en-metformin-dose", "lang": "en", "question": "What is the metformin daily dose and is it a problem?", "expect": ["3000"]},
+    {"id": "uk-creat-latest", "lang": "uk", "question": "Який останній показник креатиніну?", "expect": ["135"]},
+    {"id": "uk-potassium", "lang": "uk", "question": "Який останній рівень калію?", "expect": ["5.1"]},
+    {"id": "uk-hba1c", "lang": "uk", "question": "Яке останнє значення глікованого гемоглобіну?", "expect": ["7.6"]},
+    {"id": "uk-meds", "lang": "uk", "question": "Які ліки призначено пацієнтці?", "expect": ["варфарин", "аспірин", "метформін"]},
+    {"id": "uk-interaction", "lang": "uk", "question": "Чи є небезпечні взаємодії між препаратами?", "expect": ["варфарин", "аспірин"]}
+  ]
+}

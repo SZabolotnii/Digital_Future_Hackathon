@@ -1,0 +1,595 @@
+{
+  "extractor": "two_stage",
+  "gold_version": "holdout-1.0",
+  "measured_at": "2026-12-04",
+  "agent": "two_stage@medgemma-2-e4b-it",
+  "prompt_id": "a7c54d19",
+  "summary": {
+    "facts": {
+      "tp": 14,
+      "fp": 4,
+      "fn": 5,
+      "precision": 0.778,
+      "recall": 0.737,
+      "f1": 0.757,
+      "wilson_recall_low": 0.512
+    },
+    "all": {
+      "tp": 19,
+      "fp": 7,
+      "fn": 6,
+      "precision": 0.731,
+      "recall": 0.76,
+      "f1": 0.745,
+      "wilson_recall_low": 0.566
+    },
+    "lang:uk": {
+      "tp": 10,
+      "fp": 5,
+      "fn": 5,
+      "precision": 0.667,
+      "recall": 0.667,
+      "f1": 0.667,
+      "wilson_recall_low": 0.417
+    },
+    "medications": {
+      "tp": 5,
+      "fp": 3,
+      "fn": 1,
+      "precision": 0.625,
+      "recall": 0.833,
+      "f1": 0.714,
+      "wilson_recall_low": 0.436
+    },
+    "lang:en": {
+      "tp": 9,
+      "fp": 2,
+      "fn": 1,
+      "precision": 0.818,
+      "recall": 0.9,
+      "f1": 0.857,
+      "wilson_recall_low": 0.596
+    }
+  },
+  "documents": [
+    {
+      "id": "h-uk-01",
+      "lang": "uk",
+      "kind": "lab_report",
+      "probes": "markdown-таблиця з OCR; десяткова кома; колонка норм не є значенням",
+      "facts": {
+        "tp": 2,
+        "fp": 1,
+        "fn": 1,
+        "precision": 0.667,
+        "recall": 0.667,
+        "f1": 0.667
+      },
+      "medications": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "latency_ms": 12148.1,
+      "confidence": 0.5,
+      "attempts": 1,
+      "facts_with_span": 3,
+      "facts_total": 3,
+      "rejected_claims": []
+    },
+    {
+      "id": "h-uk-02",
+      "lang": "uk",
+      "kind": "lab_report",
+      "probes": "тире між терміном і значенням; % без пробілу",
+      "facts": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.667
+      },
+      "medications": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "latency_ms": 11491.1,
+      "confidence": 0.5,
+      "attempts": 1,
+      "facts_with_span": 1,
+      "facts_total": 1,
+      "rejected_claims": []
+    },
+    {
+      "id": "h-uk-03",
+      "lang": "uk",
+      "kind": "lab_report",
+      "probes": "русифікований OCR (и замість і, й)",
+      "facts": {
+        "tp": 1,
+        "fp": 1,
+        "fn": 1,
+        "precision": 0.5,
+        "recall": 0.5,
+        "f1": 0.5
+      },
+      "medications": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "latency_ms": 10244.4,
+      "confidence": 0.5,
+      "attempts": 1,
+      "facts_with_span": 2,
+      "facts_total": 2,
+      "rejected_claims": []
+    },
+    {
+      "id": "h-uk-04",
+      "lang": "uk",
+      "kind": "prescription",
+      "probes": "торгова назва; кратність цифрою; доза з десятковою комою",
+      "facts": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "medications": {
+        "tp": 1,
+        "fp": 1,
+        "fn": 1,
+        "precision": 0.5,
+        "recall": 0.5,
+        "f1": 0.5
+      },
+      "latency_ms": 11336.6,
+      "confidence": 0.5,
+      "attempts": 1,
+      "facts_with_span": 2,
+      "facts_total": 2,
+      "rejected_claims": []
+    },
+    {
+      "id": "h-uk-05",
+      "lang": "uk",
+      "kind": "lab_report",
+      "probes": "заперечення; норма в дужках не є значенням",
+      "facts": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "medications": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "latency_ms": 12653.5,
+      "confidence": 0.5,
+      "attempts": 1,
+      "facts_with_span": 1,
+      "facts_total": 1,
+      "rejected_claims": []
+    },
+    {
+      "id": "h-uk-06",
+      "lang": "uk",
+      "kind": "note",
+      "probes": "одиниця з крапками й пробілами; пульс не в словнику",
+      "facts": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "medications": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "latency_ms": 10777.2,
+      "confidence": 0.5,
+      "attempts": 1,
+      "facts_with_span": 1,
+      "facts_total": 1,
+      "rejected_claims": []
+    },
+    {
+      "id": "h-uk-07",
+      "lang": "uk",
+      "kind": "prescription",
+      "probes": "відмінений препарат не є активним; «на день» замість «на добу»",
+      "facts": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "medications": {
+        "tp": 1,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.667
+      },
+      "latency_ms": 11164.4,
+      "confidence": 0.5,
+      "attempts": 1,
+      "facts_with_span": 2,
+      "facts_total": 2,
+      "rejected_claims": []
+    },
+    {
+      "id": "h-uk-08",
+      "lang": "uk",
+      "kind": "lab_report",
+      "probes": "два виміри одного показника з різними датами",
+      "facts": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "medications": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "latency_ms": 13561.5,
+      "confidence": 0.5,
+      "attempts": 1,
+      "facts_with_span": 2,
+      "facts_total": 2,
+      "rejected_claims": []
+    },
+    {
+      "id": "h-uk-09",
+      "lang": "uk",
+      "kind": "lab_report",
+      "probes": "номер направлення й телефон — не значення",
+      "facts": {
+        "tp": 0,
+        "fp": 1,
+        "fn": 1,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "medications": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "latency_ms": 10269.4,
+      "confidence": 0.5,
+      "attempts": 1,
+      "facts_with_span": 1,
+      "facts_total": 1,
+      "rejected_claims": []
+    },
+    {
+      "id": "h-en-01",
+      "lang": "en",
+      "kind": "lab_report",
+      "probes": "pipe-таблиця; колонка Ref не є значенням",
+      "facts": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "medications": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "latency_ms": 12672.3,
+      "confidence": 0.5,
+      "attempts": 1,
+      "facts_with_span": 2,
+      "facts_total": 2,
+      "rejected_claims": []
+    },
+    {
+      "id": "h-en-02",
+      "lang": "en",
+      "kind": "lab_report",
+      "probes": "дата в дужках; довгий термін blood glucose",
+      "facts": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "medications": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "latency_ms": 30207.4,
+      "confidence": 0.5,
+      "attempts": 1,
+      "facts_with_span": 2,
+      "facts_total": 2,
+      "rejected_claims": []
+    },
+    {
+      "id": "h-en-03",
+      "lang": "en",
+      "kind": "prescription",
+      "probes": "кратність словами; once daily = 1",
+      "facts": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "medications": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "latency_ms": 12006.7,
+      "confidence": 0.5,
+      "attempts": 1,
+      "facts_with_span": 2,
+      "facts_total": 2,
+      "rejected_claims": []
+    },
+    {
+      "id": "h-en-04",
+      "lang": "en",
+      "kind": "prescription",
+      "probes": "відмінений препарат не є активним",
+      "facts": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "medications": {
+        "tp": 1,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.667
+      },
+      "latency_ms": 9389.3,
+      "confidence": 0.5,
+      "attempts": 1,
+      "facts_with_span": 2,
+      "facts_total": 2,
+      "rejected_claims": []
+    },
+    {
+      "id": "h-en-05",
+      "lang": "en",
+      "kind": "lab_report",
+      "probes": "US-одиниці замість SI — одиниця з документа",
+      "facts": {
+        "tp": 1,
+        "fp": 1,
+        "fn": 1,
+        "precision": 0.5,
+        "recall": 0.5,
+        "f1": 0.5
+      },
+      "medications": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "latency_ms": 8954.8,
+      "confidence": 0.5,
+      "attempts": 1,
+      "facts_with_span": 2,
+      "facts_total": 2,
+      "rejected_claims": []
+    },
+    {
+      "id": "h-en-06",
+      "lang": "en",
+      "kind": "note",
+      "probes": "заперечення з причиною; скорочений термін Systolic BP",
+      "facts": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "medications": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "latency_ms": 10899.4,
+      "confidence": 0.5,
+      "attempts": 1,
+      "facts_with_span": 1,
+      "facts_total": 1,
+      "rejected_claims": []
+    },
+    {
+      "id": "h-en-07",
+      "lang": "en",
+      "kind": "note",
+      "probes": "лише діапазон норми — очікується порожній витяг (precision)",
+      "facts": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "medications": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "latency_ms": 8596.2,
+      "confidence": 0.0,
+      "attempts": 1,
+      "facts_with_span": 0,
+      "facts_total": 0,
+      "rejected_claims": []
+    }
+  ],
+  "misses": [
+    {
+      "id": "h-uk-01",
+      "scope": "facts",
+      "probes": "markdown-таблиця з OCR; десяткова кома; колонка норм не є значенням",
+      "missed": [
+        "('2823-3', 5.6, 'mmol/l')"
+      ],
+      "spurious": [
+        "('2823-3', 5.0, '')"
+      ]
+    },
+    {
+      "id": "h-uk-02",
+      "scope": "facts",
+      "probes": "тире між терміном і значенням; % без пробілу",
+      "missed": [
+        "('2345-7', 6.8, 'mmol/l')"
+      ],
+      "spurious": []
+    },
+    {
+      "id": "h-uk-03",
+      "scope": "facts",
+      "probes": "русифікований OCR (и замість і, й)",
+      "missed": [
+        "('2823-3', 4.9, 'mmol/l')"
+      ],
+      "spurious": [
+        "('2823-3', 4.0, '')"
+      ]
+    },
+    {
+      "id": "h-uk-04",
+      "scope": "medications",
+      "probes": "торгова назва; кратність цифрою; доза з десятковою комою",
+      "missed": [
+        "('11289', 2.5)"
+      ],
+      "spurious": [
+        "('11289', None)"
+      ]
+    },
+    {
+      "id": "h-uk-07",
+      "scope": "medications",
+      "probes": "відмінений препарат не є активним; «на день» замість «на добу»",
+      "missed": [],
+      "spurious": [
+        "('1191', None)"
+      ]
+    },
+    {
+      "id": "h-uk-09",
+      "scope": "facts",
+      "probes": "номер направлення й телефон — не значення",
+      "missed": [
+        "('2345-7', 5.4, 'mmol/l')"
+      ],
+      "spurious": [
+        "('2345-7', 5.0, '')"
+      ]
+    },
+    {
+      "id": "h-en-04",
+      "scope": "medications",
+      "probes": "відмінений препарат не є активним",
+      "missed": [],
+      "spurious": [
+        "('11289', None)"
+      ]
+    },
+    {
+      "id": "h-en-05",
+      "scope": "facts",
+      "probes": "US-одиниці замість SI — одиниця з документа",
+      "missed": [
+        "('718-7', 13.1, 'g/dl')"
+      ],
+      "spurious": [
+        "('718-7', 13.1, '')"
+      ]
+    }
+  ],
+  "latency_ms": {
+    "mean": 12273.3,
+    "p50": 11336.6,
+    "max": 30207.4
+  },
+  "span_coverage": 1.0,
+  "claim_rejection_rate": 0.0
+}

@@ -26,10 +26,16 @@ def fingerprint(text: str) -> str:
     return hashlib.sha1(text.encode("utf-8")).hexdigest()[:8]
 
 
-def agent(name: str, model: str | None = None) -> str:
-    """Ідентифікатор агента витягу: ``name@model`` або просто ``name``.
+def agent(name: str, model: str | None = None, quant: str | None = None) -> str:
+    """Ідентифікатор агента витягу: ``name@model[#quant]`` або просто ``name``.
 
     Модель береться з фактичної конфігурації виклику, а не з літерала в коді:
     саме тому старий дефолт ``"MedGemma-4B"`` був гіршим за відсутність поля.
+    Квантизація дописується, лише якщо її ще не видно в id моделі: GGUF-збірка
+    спільноти — не те саме, що bf16, і калібрування однієї не переноситься на іншу.
     """
-    return f"{name}@{model}" if model else name
+    if not model:
+        return name
+    if quant and quant.lower() not in model.lower():
+        return f"{name}@{model}#{quant}"
+    return f"{name}@{model}"

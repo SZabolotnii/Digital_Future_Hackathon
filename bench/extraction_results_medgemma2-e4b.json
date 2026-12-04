@@ -1,0 +1,1192 @@
+{
+  "extractor": "medgemma2",
+  "gold_version": "1.0.0",
+  "measured_at": "2026-12-04",
+  "agent": "medgemma2@medgemma-2-e4b-it#Q4_K_M",
+  "prompt_id": "5e8b6f85",
+  "summary": {
+    "facts": {
+      "tp": 44,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "wilson_recall_low": 0.92
+    },
+    "all": {
+      "tp": 60,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "wilson_recall_low": 0.94
+    },
+    "lang:uk": {
+      "tp": 30,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "wilson_recall_low": 0.886
+    },
+    "medications": {
+      "tp": 16,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "wilson_recall_low": 0.806
+    },
+    "lang:en": {
+      "tp": 30,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "wilson_recall_low": 0.886
+    }
+  },
+  "documents": [
+    {
+      "id": "g-uk-01",
+      "lang": "uk",
+      "kind": "lab_report",
+      "probes": "базовий випадок: значення впритул до терміна",
+      "facts": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "medications": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "latency_ms": 4793.0,
+      "confidence": 0.5,
+      "attempts": 1,
+      "facts_with_span": 2,
+      "facts_total": 2,
+      "rejected_claims": []
+    },
+    {
+      "id": "g-uk-02",
+      "lang": "uk",
+      "kind": "lab_report",
+      "probes": "значення НЕ впритул: між терміном і числом стоїть дієслово",
+      "facts": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "medications": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "latency_ms": 3174.6,
+      "confidence": 0.5,
+      "attempts": 1,
+      "facts_with_span": 1,
+      "facts_total": 1,
+      "rejected_claims": []
+    },
+    {
+      "id": "g-uk-03",
+      "lang": "uk",
+      "kind": "lab_report",
+      "probes": "табличне вирівнювання крапками — типове для бланків",
+      "facts": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "medications": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "latency_ms": 4294.8,
+      "confidence": 0.5,
+      "attempts": 1,
+      "facts_with_span": 2,
+      "facts_total": 2,
+      "rejected_claims": []
+    },
+    {
+      "id": "g-uk-04",
+      "lang": "uk",
+      "kind": "lab_report",
+      "probes": "дата на кожен факт, відмінна від дати подання",
+      "facts": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "medications": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "latency_ms": 6447.0,
+      "confidence": 0.5,
+      "attempts": 1,
+      "facts_with_span": 2,
+      "facts_total": 2,
+      "rejected_claims": []
+    },
+    {
+      "id": "g-uk-05",
+      "lang": "uk",
+      "kind": "note",
+      "probes": "дати немає взагалі — valid time має лишитись датою документа",
+      "facts": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "medications": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "latency_ms": 7575.9,
+      "confidence": 0.5,
+      "attempts": 1,
+      "facts_with_span": 1,
+      "facts_total": 1,
+      "rejected_claims": []
+    },
+    {
+      "id": "g-uk-06",
+      "lang": "uk",
+      "kind": "lab_report",
+      "probes": "період замість дати: якорем має стати кінець періоду",
+      "facts": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "medications": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "latency_ms": 9785.6,
+      "confidence": 0.5,
+      "attempts": 1,
+      "facts_with_span": 1,
+      "facts_total": 1,
+      "rejected_claims": []
+    },
+    {
+      "id": "g-uk-07",
+      "lang": "uk",
+      "kind": "lab_report",
+      "probes": "одиниця не збігається з довідником — має дати unit_mismatch, не тихе порівняння",
+      "facts": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "medications": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "latency_ms": 4627.0,
+      "confidence": 0.5,
+      "attempts": 1,
+      "facts_with_span": 1,
+      "facts_total": 1,
+      "rejected_claims": []
+    },
+    {
+      "id": "g-uk-08",
+      "lang": "uk",
+      "kind": "lab_report",
+      "probes": "одиниць немає зовсім",
+      "facts": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "medications": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "latency_ms": 7483.5,
+      "confidence": 0.5,
+      "attempts": 1,
+      "facts_with_span": 2,
+      "facts_total": 2,
+      "rejected_claims": []
+    },
+    {
+      "id": "g-uk-09",
+      "lang": "uk",
+      "kind": "lab_report",
+      "probes": "довший термін не має злипатися з коротшим (гемоглобін ⊂ глікований гемоглобін)",
+      "facts": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "medications": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "latency_ms": 4967.3,
+      "confidence": 0.5,
+      "attempts": 1,
+      "facts_with_span": 2,
+      "facts_total": 2,
+      "rejected_claims": []
+    },
+    {
+      "id": "g-uk-10",
+      "lang": "uk",
+      "kind": "prescription",
+      "probes": "доза × кратність словом («тричі»)",
+      "facts": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "medications": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "latency_ms": 5751.8,
+      "confidence": 0.5,
+      "attempts": 1,
+      "facts_with_span": 1,
+      "facts_total": 1,
+      "rejected_claims": []
+    },
+    {
+      "id": "g-uk-11",
+      "lang": "uk",
+      "kind": "prescription",
+      "probes": "доза за формою випуску («по 1 таблетці N мг»)",
+      "facts": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "medications": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "latency_ms": 8409.7,
+      "confidence": 0.5,
+      "attempts": 1,
+      "facts_with_span": 1,
+      "facts_total": 1,
+      "rejected_claims": []
+    },
+    {
+      "id": "g-uk-12",
+      "lang": "uk",
+      "kind": "prescription",
+      "probes": "препарат без дози — має потрапити в картку, але без дозової перевірки",
+      "facts": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "medications": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "latency_ms": 15927.5,
+      "confidence": 0.5,
+      "attempts": 1,
+      "facts_with_span": 1,
+      "facts_total": 1,
+      "rejected_claims": []
+    },
+    {
+      "id": "g-uk-13",
+      "lang": "uk",
+      "kind": "prescription",
+      "probes": "пара, що утворює взаємодію — обидва препарати мусять бути витягнуті",
+      "facts": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "medications": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "latency_ms": 9613.1,
+      "confidence": 0.5,
+      "attempts": 1,
+      "facts_with_span": 2,
+      "facts_total": 2,
+      "rejected_claims": []
+    },
+    {
+      "id": "g-uk-14",
+      "lang": "uk",
+      "kind": "prescription",
+      "probes": "перевищення добової межі (2550 mg) — сигнал залежить від правильної арифметики",
+      "facts": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "medications": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "latency_ms": 6161.2,
+      "confidence": 0.5,
+      "attempts": 1,
+      "facts_with_span": 1,
+      "facts_total": 1,
+      "rejected_claims": []
+    },
+    {
+      "id": "g-uk-15",
+      "lang": "uk",
+      "kind": "lab_report",
+      "probes": "показників немає у словнику — очікуємо порожньо, але це втрата recall, а не успіх",
+      "facts": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "medications": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "latency_ms": 4315.8,
+      "confidence": 0.5,
+      "attempts": 1,
+      "facts_with_span": 2,
+      "facts_total": 2,
+      "rejected_claims": []
+    },
+    {
+      "id": "g-uk-16",
+      "lang": "uk",
+      "kind": "note",
+      "probes": "числа-не-показники поруч: вік, палата, телефон",
+      "facts": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "medications": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "latency_ms": 6270.2,
+      "confidence": 0.5,
+      "attempts": 1,
+      "facts_with_span": 1,
+      "facts_total": 1,
+      "rejected_claims": []
+    },
+    {
+      "id": "g-uk-17",
+      "lang": "uk",
+      "kind": "note",
+      "probes": "заперечення: «не визначався» не має породжувати факт",
+      "facts": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "medications": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "latency_ms": 5216.2,
+      "confidence": 0.5,
+      "attempts": 1,
+      "facts_with_span": 1,
+      "facts_total": 1,
+      "rejected_claims": []
+    },
+    {
+      "id": "g-uk-18",
+      "lang": "uk",
+      "kind": "lab_report",
+      "probes": "межі норми в тексті не є вимірюванням",
+      "facts": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "medications": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "latency_ms": 5709.6,
+      "confidence": 0.5,
+      "attempts": 1,
+      "facts_with_span": 1,
+      "facts_total": 1,
+      "rejected_claims": []
+    },
+    {
+      "id": "g-uk-19",
+      "lang": "uk",
+      "kind": "discharge_summary",
+      "probes": "повторна згадка того самого факту має колапсувати в один",
+      "facts": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "medications": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "latency_ms": 9501.8,
+      "confidence": 0.5,
+      "attempts": 1,
+      "facts_with_span": 1,
+      "facts_total": 1,
+      "rejected_claims": []
+    },
+    {
+      "id": "g-uk-20",
+      "lang": "uk",
+      "kind": "discharge_summary",
+      "probes": "реалістичний епікриз: багато фактів різних типів в одному документі",
+      "facts": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "medications": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "latency_ms": 26580.2,
+      "confidence": 0.5,
+      "attempts": 1,
+      "facts_with_span": 7,
+      "facts_total": 7,
+      "rejected_claims": [
+        {
+          "kind": "condition",
+          "name": "гіпертензія",
+          "value": "",
+          "evidence": "гіпертензія",
+          "reason": "uncoded_condition"
+        }
+      ]
+    },
+    {
+      "id": "g-en-01",
+      "lang": "en",
+      "kind": "lab_report",
+      "probes": "baseline: value adjacent to the term",
+      "facts": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "medications": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "latency_ms": 4520.8,
+      "confidence": 0.5,
+      "attempts": 1,
+      "facts_with_span": 2,
+      "facts_total": 2,
+      "rejected_claims": []
+    },
+    {
+      "id": "g-en-02",
+      "lang": "en",
+      "kind": "lab_report",
+      "probes": "value not adjacent: a verb sits between term and number",
+      "facts": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "medications": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "latency_ms": 3485.2,
+      "confidence": 0.5,
+      "attempts": 1,
+      "facts_with_span": 1,
+      "facts_total": 1,
+      "rejected_claims": []
+    },
+    {
+      "id": "g-en-03",
+      "lang": "en",
+      "kind": "lab_report",
+      "probes": "dot-leader table layout, typical of lab forms",
+      "facts": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "medications": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "latency_ms": 4237.3,
+      "confidence": 0.5,
+      "attempts": 1,
+      "facts_with_span": 2,
+      "facts_total": 2,
+      "rejected_claims": []
+    },
+    {
+      "id": "g-en-04",
+      "lang": "en",
+      "kind": "lab_report",
+      "probes": "per-fact date differing from the submission date",
+      "facts": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "medications": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "latency_ms": 6121.6,
+      "confidence": 0.5,
+      "attempts": 1,
+      "facts_with_span": 2,
+      "facts_total": 2,
+      "rejected_claims": []
+    },
+    {
+      "id": "g-en-05",
+      "lang": "en",
+      "kind": "note",
+      "probes": "no date at all — valid time must stay the document date",
+      "facts": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "medications": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "latency_ms": 7211.2,
+      "confidence": 0.5,
+      "attempts": 1,
+      "facts_with_span": 1,
+      "facts_total": 1,
+      "rejected_claims": []
+    },
+    {
+      "id": "g-en-06",
+      "lang": "en",
+      "kind": "lab_report",
+      "probes": "period instead of a date: the end should anchor it",
+      "facts": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "medications": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "latency_ms": 22691.1,
+      "confidence": 0.5,
+      "attempts": 1,
+      "facts_with_span": 1,
+      "facts_total": 1,
+      "rejected_claims": []
+    },
+    {
+      "id": "g-en-07",
+      "lang": "en",
+      "kind": "lab_report",
+      "probes": "unit differs from the reference — must raise unit_mismatch, not compare silently",
+      "facts": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "medications": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "latency_ms": 9673.1,
+      "confidence": 0.5,
+      "attempts": 1,
+      "facts_with_span": 1,
+      "facts_total": 1,
+      "rejected_claims": []
+    },
+    {
+      "id": "g-en-08",
+      "lang": "en",
+      "kind": "lab_report",
+      "probes": "no units at all",
+      "facts": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "medications": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "latency_ms": 13313.4,
+      "confidence": 0.5,
+      "attempts": 1,
+      "facts_with_span": 2,
+      "facts_total": 2,
+      "rejected_claims": []
+    },
+    {
+      "id": "g-en-09",
+      "lang": "en",
+      "kind": "lab_report",
+      "probes": "longer term must not collapse into the shorter one",
+      "facts": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "medications": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "latency_ms": 11744.5,
+      "confidence": 0.5,
+      "attempts": 1,
+      "facts_with_span": 2,
+      "facts_total": 2,
+      "rejected_claims": []
+    },
+    {
+      "id": "g-en-10",
+      "lang": "en",
+      "kind": "prescription",
+      "probes": "dose × frequency in words",
+      "facts": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "medications": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "latency_ms": 10291.9,
+      "confidence": 0.5,
+      "attempts": 1,
+      "facts_with_span": 1,
+      "facts_total": 1,
+      "rejected_claims": []
+    },
+    {
+      "id": "g-en-11",
+      "lang": "en",
+      "kind": "prescription",
+      "probes": "dose expressed through the dosage form",
+      "facts": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "medications": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "latency_ms": 19879.1,
+      "confidence": 0.5,
+      "attempts": 1,
+      "facts_with_span": 1,
+      "facts_total": 1,
+      "rejected_claims": []
+    },
+    {
+      "id": "g-en-12",
+      "lang": "en",
+      "kind": "prescription",
+      "probes": "medication without a dose — must enter the card, but without a dose check",
+      "facts": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "medications": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "latency_ms": 19683.8,
+      "confidence": 0.5,
+      "attempts": 1,
+      "facts_with_span": 1,
+      "facts_total": 1,
+      "rejected_claims": []
+    },
+    {
+      "id": "g-en-13",
+      "lang": "en",
+      "kind": "prescription",
+      "probes": "an interacting pair — both must be extracted or L1 has nothing to compare",
+      "facts": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "medications": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "latency_ms": 15076.6,
+      "confidence": 0.5,
+      "attempts": 1,
+      "facts_with_span": 2,
+      "facts_total": 2,
+      "rejected_claims": []
+    },
+    {
+      "id": "g-en-14",
+      "lang": "en",
+      "kind": "prescription",
+      "probes": "daily limit exceeded — the signal depends on correct arithmetic",
+      "facts": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "medications": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "latency_ms": 12449.8,
+      "confidence": 0.5,
+      "attempts": 1,
+      "facts_with_span": 1,
+      "facts_total": 1,
+      "rejected_claims": []
+    },
+    {
+      "id": "g-en-15",
+      "lang": "en",
+      "kind": "lab_report",
+      "probes": "analytes absent from the vocabulary — empty is expected, but it is lost recall, not success",
+      "facts": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "medications": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "latency_ms": 9594.3,
+      "confidence": 0.5,
+      "attempts": 1,
+      "facts_with_span": 2,
+      "facts_total": 2,
+      "rejected_claims": []
+    },
+    {
+      "id": "g-en-16",
+      "lang": "en",
+      "kind": "note",
+      "probes": "non-measurement numbers nearby: age, room, phone",
+      "facts": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "medications": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "latency_ms": 5821.2,
+      "confidence": 0.5,
+      "attempts": 1,
+      "facts_with_span": 1,
+      "facts_total": 1,
+      "rejected_claims": []
+    },
+    {
+      "id": "g-en-17",
+      "lang": "en",
+      "kind": "note",
+      "probes": "negation: 'not measured' must not produce a fact",
+      "facts": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "medications": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "latency_ms": 4007.3,
+      "confidence": 0.5,
+      "attempts": 1,
+      "facts_with_span": 1,
+      "facts_total": 1,
+      "rejected_claims": []
+    },
+    {
+      "id": "g-en-18",
+      "lang": "en",
+      "kind": "lab_report",
+      "probes": "a reference range in the text is not a measurement",
+      "facts": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "medications": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "latency_ms": 7226.5,
+      "confidence": 0.5,
+      "attempts": 1,
+      "facts_with_span": 1,
+      "facts_total": 1,
+      "rejected_claims": []
+    },
+    {
+      "id": "g-en-19",
+      "lang": "en",
+      "kind": "discharge_summary",
+      "probes": "a repeated mention of the same fact must collapse into one",
+      "facts": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "medications": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "latency_ms": 11518.1,
+      "confidence": 0.5,
+      "attempts": 1,
+      "facts_with_span": 1,
+      "facts_total": 1,
+      "rejected_claims": []
+    },
+    {
+      "id": "g-en-20",
+      "lang": "en",
+      "kind": "discharge_summary",
+      "probes": "realistic discharge summary: many facts of different kinds in one document",
+      "facts": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "medications": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "latency_ms": 17933.9,
+      "confidence": 0.5,
+      "attempts": 1,
+      "facts_with_span": 8,
+      "facts_total": 8,
+      "rejected_claims": []
+    }
+  ],
+  "misses": [],
+  "latency_ms": {
+    "mean": 9327.2,
+    "p50": 7483.5,
+    "max": 26580.2
+  },
+  "span_coverage": 1.0,
+  "claim_rejection_rate": 0.015
+}
